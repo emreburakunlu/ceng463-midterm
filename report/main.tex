@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,longtable,graphicx,float,hyperref,caption}
+\usepackage{microtype}
+\graphicspath{{../outputs/figures/}}
+\newcommand{\tabdir}{../outputs/tables}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\captionsetup{font=small}
+
+\title{CENG 463 Machine Learning\\Take-Home Midterm Report}
+\author{Emre Burak {\"U}nl{\"u} (310201035)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction, research questions, and datasets}
+This report follows the full machine-learning workflow required by the take-home: data preparation and leakage control (Q1), classification (Q2), regression (Q3), trees and ensembles (Q4), and robustness and model selection (Q5).
+Questions 1, 2, 4 and 5 share one classification dataset and one frozen split. Question 3 uses a separate regression dataset.
+
+\paragraph{Research questions.}
+(RQ1) How much do protocol errors such as fitting transformations on all rows change reported results?
+(RQ2) Which classifier family works best on customer-churn data, and does the answer survive noise and statistical scrutiny?
+(RQ3) How do regularisation and model complexity affect generalisation on a continuous target?
+
+\paragraph{Classification dataset.}
+IBM Telco Customer Churn (7{,}043 customers, 21 columns), a real telecom customer table with the binary target \texttt{Churn} (\emph{Yes} = the customer left; positive class).
+Features are 3 numeric (\texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges}), 1 binary-coded (\texttt{SeniorCitizen}) and 15 categorical columns (demographics, services, contract, billing); \texttt{customerID} is an identifier.
+Source: \url{https://github.com/IBM/telco-customer-churn-on-icp4d}.
+
+\paragraph{Regression dataset (Q3).} To be added with Question 3.
+
+\section{Data audit, preprocessing, and leakage controls (Question 1)}
+
+\subsection{Q1a: dataset audit}
+Table~\ref{tab:audit} lists every column. The main findings:
+\begin{itemize}
+  \item \textbf{Class balance.} 5{,}174 stayed and 1{,}869 churned (26.5\,\% positive). After cleaning (below) the rate is 26.4\,\% (1{,}847 of 7{,}003). A model that always predicts ``No'' therefore reaches about 73.6\,\% accuracy, so accuracy alone is a weak yardstick (Q2).
+  \item \textbf{Missing values.} \texttt{TotalCharges} is stored as text and 11 entries are blank strings, not \texttt{NaN}, so a naive \texttt{isna()} count reports zero missing values. All 11 rows have \texttt{tenure} $=0$ (customers who had not yet been billed). They are converted to \texttt{NaN} and imputed inside the pipeline.
+  \item \textbf{Duplicates.} There are no duplicate \texttt{customerID}s, but 40 rows repeat the feature values of an earlier row; 18 of those feature patterns appear with both labels (\emph{Yes} and \emph{No}). Keeping them risks the same feature vector landing in training and evaluation data, which rewards memorisation. They were removed (first occurrence kept), leaving 7{,}003 rows. After the split, no validation or test row shares its features with a training row.
+  \item \textbf{Anomalies.} No IQR outliers in any numeric column. \texttt{TotalCharges} is derived: its median relative gap to $\texttt{tenure}\times\texttt{MonthlyCharges}$ is 2.0\,\% and only 0.8\,\% of customers differ by more than 20\,\% (price changes). Figure~\ref{fig:audit} shows this.
+  \item \textbf{Problematic predictors.}
+  \begin{itemize}
+    \item \texttt{customerID} is unique per row and carries no meaning; it is dropped (Q1d demonstrates the harm).
+    \item \texttt{TotalCharges} is highly collinear with \texttt{tenure} (Pearson $r=0.82$) and \texttt{MonthlyCharges} ($r=0.65$). This matters for Ridge/Lasso and coefficient interpretation, and is not an error for tree models.
+    \item The levels ``No internet service'' (six columns) and ``No phone service'' (\texttt{MultipleLines}) exactly repeat \texttt{InternetService}\,$=$\,No and \texttt{PhoneService}\,$=$\,No. The information is duplicated, not wrong, so they are kept as levels.
+    \item \texttt{gender} is almost unrelated to the target (Cram{\'e}r's $V=0.009$); \texttt{Contract} is the strongest categorical predictor ($V=0.41$) and \texttt{MonthlyCharges} the strongest numeric one (single-feature AUC $0.62$). No single feature is suspiciously close to the label, so there is no sign of a target-derived column.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q1_audit_overview.png}
+\caption{Class distribution, numeric distributions and the relation between \texttt{TotalCharges} and $\texttt{tenure}\times\texttt{MonthlyCharges}$ (red line: equality).}\label{fig:audit}
+\end{figure}
+
+{\small
+\input{\tabdir/q1_audit_table.tex}
+}
+
+\subsection{Q1b: partitions, stratified versus random sampling}
+The cleaned data is split 60/20/20 into training, validation and test sets, stratified on \texttt{Churn}, with seed 463. Hyperparameters are tuned on training data with cross-validation and on the validation set; the test set is used once at the end (Section~\ref{sec:final}).
+Indices are stored in \texttt{data/splits.json} and reused by every question.
+
+\begin{table}[H]\centering
+\input{\tabdir/q1_split_sizes.tex}
+\caption{Frozen stratified split. Overall churn rate is 26.37\,\%; deviations are in percentage points.}
+\end{table}
+
+To quantify the difference between stratified and ordinary random splitting I repeated both procedures 1{,}000 times (different seeds, same 60/20/20 sizes) and measured the absolute difference between each partition's churn rate and the overall rate (Table~\ref{tab:dev}, Figure~\ref{fig:dev}). Two stress scenarios show where the choice matters: a 200-row subsample of the same data, and a 500-row sample with only 10 positives (2\,\%), built by subsampling.
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q1_split_deviation.tex}
+\caption{Class-proportion deviation over 1{,}000 repeated splits (pp = percentage points).}\label{tab:dev}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{q1_split_deviation.png}
+\caption{Deviation of validation/test churn rate from the overall rate, random versus stratified, over 1{,}000 splits.}\label{fig:dev}
+\end{figure}
+
+On the full data, random splitting drifts by 0.84--0.85 pp on average (up to about 4 pp in the worst case), while stratified splitting stays within 0.04 pp; the only remaining deviation comes from integer rounding. With 200 rows the random drift grows to about 4.7 pp on average and 17.5--22.5 pp at the maximum, so metric differences between two models could come from different class mixes rather than model quality.
+In the rare-class scenario, 11.4\,\% of random splits left the validation set with no positive example and 9.4\,\% left the test set with none; stratification never did.
+
+\emph{When stratification can fail or is not enough.} (i) It balances only the label: features, customer groups or time are left to chance, so near-identical rows (as with the duplicates above) can still cross the split unless they are removed first or a grouped split is used. (ii) With very few examples in a class (for example fewer than the number of folds) a stratified split is impossible or each fold holds a single example. (iii) If the real use case is forecasting future customers, a time-ordered split is more honest than a stratified one, and the dataset has no date column to build it. (iv) Forcing identical proportions removes the natural sampling variance that a test estimate should reflect, so confidence intervals should still be reported (Q5).
+
+\subsection{Q1c: leakage-safe preprocessing}
+All preprocessing lives in a scikit-learn \texttt{ColumnTransformer} that is always placed inside a \texttt{Pipeline}, so cross-validation refits it on each training fold only.
+\begin{itemize}
+  \item \textbf{Numeric} (\texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges}): median imputation, then standardisation (\texttt{linear} variant). Imputing the 11 blank \texttt{TotalCharges} with the training median is a simplification; 0 would match the business logic (tenure $=0$), but only 9 training rows are affected.
+  \item \textbf{Binary} (\texttt{SeniorCitizen}): passed through.
+  \item \textbf{Categorical} (15 columns): most-frequent imputation and one-hot encoding with \texttt{handle\_unknown="ignore"}, so a level that never occurred in training becomes an all-zero block instead of an error. A check with an unseen payment method confirmed that transforming still returns the same 45 output columns.
+  \item The \texttt{tree} variant skips scaling.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.8cm}p{3.1cm}p{8.6cm}}
+\toprule
+\textbf{Model family} & \textbf{Transformations needed} & \textbf{Reason}\\
+\midrule
+Logistic regression & impute, scale, one-hot & Penalised weights depend on feature scale; one-hot avoids an artificial order on categories.\\
+k-NN & impute, scale, one-hot & Distances are dominated by large-range features such as \texttt{TotalCharges} unless scaled.\\
+Naive Bayes & one-hot (Bernoulli/categorical) or scaled numerics (Gaussian) & Needs a representation matching the likelihood. Scaling is not required for Gaussian NB and is invalid for Multinomial NB (non-negative counts).\\
+Trees, forests, boosting & impute, one-hot, no scaling & Splits are invariant to monotone scaling; one-hot is still needed in scikit-learn.\\
+\bottomrule
+\end{tabular}
+\caption{Which transformations matter for each model family.}
+\end{table}
+
+\subsection{Q1d: controlled leakage demonstration}\label{sec:leak}
+Each experiment uses 5-fold cross-validation repeated 3 times on the \emph{training} split with logistic regression; the test split is not used. \textbf{INVALID} rows deliberately break the protocol and exist only to show the damage.
+\begin{itemize}
+  \item \textbf{A. Imputation and scaling on all rows.} INVALID: fit on every training row before cross-validation. Valid: inside each fold.
+  \item \textbf{B1.} Top-20 univariate feature selection on the 45 real features plus 1{,}000 synthetic noise columns; selection done on all rows (INVALID) versus inside each fold.
+  \item \textbf{B2.} Pure-noise stress test with 300 rows and 1{,}000 random columns, so the true AUC is 0.5 by construction.
+  \item \textbf{C. Target-derived feature.} INVALID: \texttt{customerID} target-encoded with its own label. Valid: the ID is dropped (the model sees a constant column).
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q1_leakage_demo.tex}
+\caption{Leakage demonstration (mean $\pm$ std over 15 folds). On the real validation split, pipeline A (valid) scores Macro-F1 0.738 and ROC-AUC 0.830.}\label{tab:leak}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{q1_leakage_demo.png}
+\caption{Cross-validated ROC-AUC under valid and INVALID procedures (dashed: chance level).}
+\end{figure}
+
+\emph{Interpretation.} The harm depends on how much the leaked step can learn from the labels.
+Imputation and scaling (A) leak only unsupervised statistics, and the difference vanishes at this sample size (0.740 vs 0.740 Macro-F1); it is still a protocol violation, because the held-out fold shaped the transform.
+Supervised selection with real signal (B1) also showed no effect: the genuinely informative columns win the selection either way.
+When there is no signal and many candidate columns (B2), selecting on all rows lifts the cross-validated AUC from 0.585 to 0.836 even though nothing is learnable, so the ``improvement'' is selection that has already seen the held-out labels.
+Encoding an identifier with its own label (C) gives a perfect 1.000 that would collapse to chance on new customers. Hence an apparent gain is untrustworthy when it comes from a step that used held-out labels, and a result that is too good (C) should trigger an audit before celebration.
+
+\subsection{Q1e: experimental protocol and failure modes}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q1_protocol_diagram.png}
+\caption{Experimental protocol used throughout the report.}
+\end{figure}
+
+Four failure modes that would invalidate results even when the code runs without errors:
+\begin{enumerate}
+  \item \textbf{Test-set contamination.} Looking at test metrics to pick a model, threshold or hyperparameter, even once or informally, turns the test score into a validation score. It stays optimistic by an amount that grows with the number of looks. Here the test labels are read only for the final frozen evaluation.
+  \item \textbf{Information crossing the split.} Fitting transforms or feature selection on all rows (B2 shows 0.585 $\to$ 0.836 AUC), keeping duplicate or near-identical customers on both sides (40 duplicates found and removed), or using identifiers and target-derived columns (C) all let the evaluation data influence training.
+  \item \textbf{Metric and baseline mismatch.} With 26\,\% churn a majority-class predictor has 73.6\,\% accuracy but zero recall on churners, so a headline accuracy can hide a useless model. Macro-F1, per-class recall and PR-AUC are reported next to accuracy, and a dummy baseline is always included.
+  \item \textbf{Unquantified variance.} One 1{,}401-row validation set contains only 369 churners; small gaps between models can be sampling noise, so cross-validation standard deviations and bootstrap intervals (Q5) are needed before declaring a winner.
+\end{enumerate}
+
+\section{Methods and experimental design}
+Questions 2--5 to be completed.
+
+\section{Validation scheme, tuning grids, random seeds, and computing environment}
+Seed 463 for splits, cross-validation, noise generation and models. Cross-validation: stratified 5-fold (repeated 3 times for the Q1d demonstration).
+Environment (from \texttt{outputs/tables/environment.json}): Python 3.13.7; numpy 2.5.5; pandas 3.1.1; scikit-learn 1.9.1; scipy 1.18.1; matplotlib 3.11.2; macOS on Apple Silicon (arm64).
+Tuning grids are listed per question when added.
+
+\section{Results and interpretation}
+Questions 2--5 to be completed.
+
+\section{Error analysis, robustness, uncertainty, and limitations}
+To be completed.
+
+\section{Final model-selection rationale and test-set evaluation}\label{sec:final}
+To be completed. The test split has not been used so far.
+
+\section{LLM Usage Disclosure}
+An AI coding assistant was used for writing and debugging code, setting up the environment and drafting parts of this report. All numbers in the tables and figures come from running the code in this repository; no result was typed in by hand. Prompts are summarised in the reproducibility appendix.
+
+\section{References and reproducibility appendix}
+\begin{itemize}
+  \item Repository / Colab link: \textbf{TODO: add the public GitHub or Colab link before submitting}.
+  \item Reproduction commands: see \texttt{README.md}: create a virtual environment, \texttt{pip install -r requirements.txt}, then run \texttt{python src/q1\_data\_prep.py} (Q1 outputs and the frozen split).
+  \item IBM Telco Customer Churn sample dataset: \url{https://github.com/IBM/telco-customer-churn-on-icp4d}.
+  \item Pedregosa et al., ``Scikit-learn: Machine Learning in Python'', JMLR 12, 2011.
+  \item Kaufman et al., ``Leakage in data mining: formulation, detection, and avoidance'', ACM TKDD 6(4), 2012.
+  \item Ambroise and McLachlan, ``Selection bias in gene extraction on the basis of microarray gene-expression data'', PNAS 99(10), 2002.
+\end{itemize}
+
+\end{document}

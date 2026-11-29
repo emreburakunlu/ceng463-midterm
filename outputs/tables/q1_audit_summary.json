@@ -1,0 +1,32 @@
+{
+  "rows_raw": 7043,
+  "columns_raw": 21,
+  "rows_after_dedup": 7003,
+  "blank_TotalCharges": 11,
+  "blank_TotalCharges_tenure0": 11,
+  "tenure0_rows": 11,
+  "duplicate_customerID": 0,
+  "duplicate_feature_rows": 40,
+  "duplicate_groups_with_conflicting_label": 18,
+  "class_counts_raw": {
+    "No": 5174,
+    "Yes": 1869
+  },
+  "churn_rate_raw": 0.2653698707936959,
+  "class_counts_clean": {
+    "No": 5156,
+    "Yes": 1847
+  },
+  "churn_rate_clean": 0.26374410966728545,
+  "TotalCharges_vs_tenure_x_Monthly_median_rel_gap": 0.019997404122495836,
+  "TotalCharges_vs_tenure_x_Monthly_share_gap_gt_20pct": 0.008390216154721275,
+  "corr_tenure_TotalCharges": 0.8248033923170756,
+  "corr_Monthly_TotalCharges": 0.6498375053297893,
+  "iqr_outliers": {
+    "tenure": 0,
+    "MonthlyCharges": 0,
+    "TotalCharges": 0
+  },
+  "no_internet_service_redundant": true,
+  "no_phone_service_redundant": true
+}

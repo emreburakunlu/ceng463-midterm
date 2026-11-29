@@ -1,0 +1,29 @@
+\begin{longtable}{p{2.6cm}p{2.2cm}rrp{6.4cm}}
+\caption{Dataset audit table (raw file, 7{,}043 rows).}\label{tab:audit}\\
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Unique} & \textbf{Missing} & \textbf{Audit note} \\
+\midrule
+\endhead
+customerID & identifier & 7043 & 0 & Unique identifier, no predictive meaning; drop (memorisation / leakage risk). \\
+gender & categorical & 2 & 0 & Almost no association with the target (Cramer's V \textasciitilde{} 0). \\
+SeniorCitizen & binary (0/1) & 2 & 0 & Coded 0/1 while other binary columns use Yes/No; treated as binary. \\
+Partner & categorical & 2 & 0 & Binary. \\
+Dependents & categorical & 2 & 0 & Binary. \\
+tenure & numeric & 73 & 0 & 0 for 11 new customers; strongly tied to TotalCharges. \\
+PhoneService & categorical & 2 & 0 & Binary; redundant with MultipleLines level. \\
+MultipleLines & categorical & 3 & 0 & 'No phone service' repeats PhoneService=No. \\
+InternetService & categorical & 3 & 0 & Three levels; fibre has the highest churn. \\
+OnlineSecurity & categorical & 3 & 0 & 'No internet service' repeats InternetService=No. \\
+OnlineBackup & categorical & 3 & 0 & As OnlineSecurity. \\
+DeviceProtection & categorical & 3 & 0 & As OnlineSecurity. \\
+TechSupport & categorical & 3 & 0 & As OnlineSecurity. \\
+StreamingTV & categorical & 3 & 0 & As OnlineSecurity. \\
+StreamingMovies & categorical & 3 & 0 & As OnlineSecurity. \\
+Contract & categorical & 3 & 0 & Strong predictor (month-to-month churns most). \\
+PaperlessBilling & categorical & 2 & 0 & Binary. \\
+PaymentMethod & categorical & 4 & 0 & Four levels. \\
+MonthlyCharges & numeric & 1585 & 0 & Range 18-119, no IQR outliers; correlated with TotalCharges. \\
+TotalCharges & numeric (read as text) & 6531 & 11 & Stored as text; 11 blank values (all tenure 0); \textasciitilde{} tenure x MonthlyCharges, so highly collinear. \\
+Churn & target & 2 & 0 & Target; 'Yes' = churned (positive class). \\
+\bottomrule
+\end{longtable}

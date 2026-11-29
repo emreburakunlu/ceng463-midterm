@@ -1,0 +1,9 @@
+experiment,pipeline,cv_macro_f1,cv_macro_f1_std,cv_roc_auc,cv_roc_auc_std,val_macro_f1,val_roc_auc
+A. imputation + scaling,valid (fit inside fold),0.740163686747486,0.011332499755031346,0.8538135014413053,0.012318888740201456,0.7383076856761067,0.8298670196004286
+A. imputation + scaling,INVALID (fit on all rows),0.7401637794986701,0.0114199468485526,0.8538188467379173,0.012335519869324692,,
+"B1. top-20 selection, real + 1000 noise columns",valid (selection inside fold),0.7362112280107269,0.015247695370310461,0.8508754779561721,0.012731138012437911,,
+"B1. top-20 selection, real + 1000 noise columns",INVALID (selection on all rows),0.736388486934905,0.014727141404951563,0.8509708147204239,0.012792210696889938,,
+"B2. pure noise, n=300, 1000 columns (true AUC = 0.5)",valid (selection inside fold),0.5481639550082265,0.07722927470602794,0.5846044015029522,0.08344886403380912,,
+"B2. pure noise, n=300, 1000 columns (true AUC = 0.5)",INVALID (selection on all rows),0.7243846729684947,0.05314842976129286,0.835654781075071,0.04188309952138908,,
+C. target-encoded customerID,"valid (ID dropped, 1 constant column)",0.4240471232382145,0.00018048423858204219,0.5,0.0,,
+C. target-encoded customerID,INVALID (encoded with own label),1.0,0.0,1.0,0.0,,

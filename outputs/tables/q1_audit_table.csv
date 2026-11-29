@@ -1,0 +1,22 @@
+column,type,unique,missing,values / range,audit note
+customerID,identifier,7043,0,7043 unique,"Unique identifier, no predictive meaning; drop (memorisation / leakage risk)."
+gender,categorical,2,0,Male 3555; Female 3488,Almost no association with the target (Cramer's V ~ 0).
+SeniorCitizen,binary (0/1),2,0,0 to 1,Coded 0/1 while other binary columns use Yes/No; treated as binary.
+Partner,categorical,2,0,No 3641; Yes 3402,Binary.
+Dependents,categorical,2,0,No 4933; Yes 2110,Binary.
+tenure,numeric,73,0,0 to 72,0 for 11 new customers; strongly tied to TotalCharges.
+PhoneService,categorical,2,0,Yes 6361; No 682,Binary; redundant with MultipleLines level.
+MultipleLines,categorical,3,0,No 3390; Yes 2971; No phone service 682,'No phone service' repeats PhoneService=No.
+InternetService,categorical,3,0,Fiber optic 3096; DSL 2421; No 1526,Three levels; fibre has the highest churn.
+OnlineSecurity,categorical,3,0,No 3498; Yes 2019; No internet service 1526,'No internet service' repeats InternetService=No.
+OnlineBackup,categorical,3,0,No 3088; Yes 2429; No internet service 1526,As OnlineSecurity.
+DeviceProtection,categorical,3,0,No 3095; Yes 2422; No internet service 1526,As OnlineSecurity.
+TechSupport,categorical,3,0,No 3473; Yes 2044; No internet service 1526,As OnlineSecurity.
+StreamingTV,categorical,3,0,No 2810; Yes 2707; No internet service 1526,As OnlineSecurity.
+StreamingMovies,categorical,3,0,No 2785; Yes 2732; No internet service 1526,As OnlineSecurity.
+Contract,categorical,3,0,Month-to-month 3875; Two year 1695; One year 1473,Strong predictor (month-to-month churns most).
+PaperlessBilling,categorical,2,0,Yes 4171; No 2872,Binary.
+PaymentMethod,categorical,4,0,Electronic check 2365; Mailed check 1612; Bank transfer (automatic) 1544; Credit card (automatic) 1522,Four levels.
+MonthlyCharges,numeric,1585,0,18.25 to 118.75,"Range 18-119, no IQR outliers; correlated with TotalCharges."
+TotalCharges,numeric (read as text),6531,11,18.80 to 8684.80,"Stored as text; 11 blank values (all tenure 0); ~ tenure x MonthlyCharges, so highly collinear."
+Churn,target,2,0,No 5174; Yes 1869,Target; 'Yes' = churned (positive class).
