@@ -1,0 +1,10 @@
+\begin{tabular}{p{3.2cm}p{4.2cm}ccc}
+\toprule
+\textbf{Model} & \textbf{Selected hyperparameters} & \textbf{CV Macro-F1} & \textbf{CV ROC-AUC} & \textbf{CV PR-AUC} \\
+\midrule
+Majority dummy & - & 0.424 +/- 0.000 & 0.500 +/- 0.000 & 0.264 +/- 0.001 \\
+Logistic regression & C=100, class weight=None & 0.738 +/- 0.010 & 0.853 +/- 0.016 & 0.667 +/- 0.027 \\
+Naive Bayes (Bernoulli) & alpha=10.0, bins=3 & 0.713 +/- 0.018 & 0.831 +/- 0.015 & 0.628 +/- 0.030 \\
+k-NN & k=41, weights=uniform & 0.738 +/- 0.013 & 0.840 +/- 0.018 & 0.622 +/- 0.028 \\
+\bottomrule
+\end{tabular}

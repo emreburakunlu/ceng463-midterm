@@ -1,0 +1,274 @@
+error,p_churn,tenure,Contract,InternetService,PaymentMethod,MonthlyCharges,OnlineSecurity,TechSupport,SeniorCitizen
+FP (false alarm),0.571004638407694,21,Month-to-month,Fiber optic,Electronic check,90.05,No,No,0
+FP (false alarm),0.7579982853827432,2,Month-to-month,Fiber optic,Credit card (automatic),95.5,No,No,1
+FP (false alarm),0.6724855757109195,18,Month-to-month,Fiber optic,Electronic check,73.15,No,No,0
+FN (missed churner),0.0018628520299159752,59,Two year,No,Mailed check,19.35,No internet service,No internet service,0
+FP (false alarm),0.5915493480762782,14,Month-to-month,DSL,Electronic check,55.0,No,Yes,0
+FN (missed churner),0.48064721329043725,1,Month-to-month,Fiber optic,Mailed check,73.6,Yes,No,0
+FP (false alarm),0.6252703013660134,4,Month-to-month,Fiber optic,Electronic check,90.4,No,Yes,0
+FP (false alarm),0.7383165805806664,5,Month-to-month,Fiber optic,Electronic check,69.35,No,No,1
+FN (missed churner),0.028410017637287923,38,One year,DSL,Credit card (automatic),80.3,Yes,Yes,0
+FP (false alarm),0.6640476831636317,11,Month-to-month,Fiber optic,Electronic check,82.9,No,Yes,1
+FP (false alarm),0.5587712538999899,17,Month-to-month,Fiber optic,Credit card (automatic),82.65,No,No,1
+FN (missed churner),0.02561592344632903,68,One year,DSL,Bank transfer (automatic),75.8,No,Yes,0
+FN (missed churner),0.48516199888466466,63,Month-to-month,Fiber optic,Electronic check,103.4,No,No,0
+FN (missed churner),0.17357243410859596,27,Month-to-month,DSL,Credit card (automatic),30.75,Yes,No,1
+FP (false alarm),0.5845251101581141,2,Month-to-month,DSL,Electronic check,44.3,No,No,1
+FP (false alarm),0.6366086910355099,10,Month-to-month,Fiber optic,Electronic check,85.95,No,No,0
+FP (false alarm),0.5458516758100994,16,Month-to-month,Fiber optic,Electronic check,112.95,Yes,Yes,0
+FN (missed churner),0.357088476539067,15,Month-to-month,Fiber optic,Bank transfer (automatic),69.0,No,No,0
+FP (false alarm),0.7376753377032838,2,Month-to-month,Fiber optic,Electronic check,79.95,No,No,0
+FN (missed churner),0.1462801278306886,56,One year,Fiber optic,Credit card (automatic),100.3,No,No,0
+FN (missed churner),0.24682598431298677,12,Month-to-month,DSL,Mailed check,61.65,Yes,Yes,0
+FP (false alarm),0.6432714984811578,10,Month-to-month,DSL,Bank transfer (automatic),34.55,No,No,1
+FN (missed churner),0.42242201140194363,43,Month-to-month,Fiber optic,Bank transfer (automatic),110.75,No,Yes,1
+FN (missed churner),0.24307732163261847,8,Month-to-month,No,Electronic check,19.65,No internet service,No internet service,1
+FN (missed churner),0.09343714692031051,2,One year,No,Mailed check,19.85,No internet service,No internet service,0
+FP (false alarm),0.6970193884679105,5,Month-to-month,Fiber optic,Electronic check,80.85,No,No,0
+FN (missed churner),0.23883618121408237,30,Month-to-month,Fiber optic,Credit card (automatic),91.7,Yes,No,1
+FP (false alarm),0.5800712056902884,6,Month-to-month,DSL,Credit card (automatic),45.0,No,No,0
+FN (missed churner),0.37307946058392,1,Month-to-month,DSL,Electronic check,50.8,No,No,0
+FN (missed churner),0.1692984061048653,60,Month-to-month,DSL,Electronic check,50.8,No,No,0
+FN (missed churner),0.4561431707734661,12,Month-to-month,Fiber optic,Bank transfer (automatic),98.9,Yes,Yes,0
+FP (false alarm),0.5335551368132194,15,Month-to-month,Fiber optic,Credit card (automatic),89.0,No,No,1
+FP (false alarm),0.6600852713769618,16,Month-to-month,Fiber optic,Electronic check,75.4,No,No,0
+FP (false alarm),0.8462911887720649,4,Month-to-month,Fiber optic,Electronic check,83.25,No,No,1
+FP (false alarm),0.5839829461681144,11,Month-to-month,Fiber optic,Electronic check,75.25,No,No,0
+FN (missed churner),0.1740909966956086,35,Month-to-month,Fiber optic,Credit card (automatic),85.3,No,Yes,0
+FP (false alarm),0.6160283445235066,13,Month-to-month,DSL,Electronic check,49.15,No,No,0
+FN (missed churner),0.32514864707603836,41,Month-to-month,Fiber optic,Bank transfer (automatic),114.5,Yes,Yes,0
+FP (false alarm),0.6549710128460062,46,Month-to-month,Fiber optic,Electronic check,98.85,No,No,1
+FP (false alarm),0.7364458961965464,1,Month-to-month,Fiber optic,Electronic check,80.55,No,No,0
+FP (false alarm),0.5743421746849922,32,Month-to-month,Fiber optic,Credit card (automatic),98.85,No,No,0
+FP (false alarm),0.6168794760643793,11,Month-to-month,Fiber optic,Credit card (automatic),75.2,No,No,1
+FP (false alarm),0.6673741547588242,32,Month-to-month,Fiber optic,Electronic check,100.4,No,No,1
+FP (false alarm),0.6534318815119586,7,Month-to-month,Fiber optic,Electronic check,69.55,No,No,0
+FN (missed churner),0.14680172750554565,46,One year,Fiber optic,Credit card (automatic),95.25,No,No,1
+FN (missed churner),0.44724460346783074,8,Month-to-month,Fiber optic,Electronic check,75.0,Yes,No,0
+FN (missed churner),0.3649699619910227,6,Month-to-month,DSL,Electronic check,44.75,No,No,0
+FN (missed churner),0.48317186479000446,47,Month-to-month,Fiber optic,Electronic check,109.55,No,Yes,0
+FN (missed churner),0.1678618488989902,4,Month-to-month,No,Mailed check,20.35,No internet service,No internet service,0
+FP (false alarm),0.6058360088287416,9,Month-to-month,Fiber optic,Credit card (automatic),75.2,No,No,0
+FN (missed churner),0.10174089651999026,59,Month-to-month,DSL,Bank transfer (automatic),41.05,No,No,0
+FP (false alarm),0.5225306592916757,29,Month-to-month,Fiber optic,Electronic check,85.8,No,No,0
+FP (false alarm),0.5301241179870285,29,Month-to-month,Fiber optic,Bank transfer (automatic),101.45,No,No,1
+FN (missed churner),0.33204464505001763,37,Month-to-month,Fiber optic,Bank transfer (automatic),98.8,No,Yes,0
+FN (missed churner),0.2862033495505688,2,Month-to-month,DSL,Credit card (automatic),55.05,No,Yes,0
+FP (false alarm),0.548286841123768,23,Month-to-month,Fiber optic,Bank transfer (automatic),88.45,No,No,1
+FN (missed churner),0.42572882458853867,2,Month-to-month,Fiber optic,Credit card (automatic),90.0,No,Yes,0
+FN (missed churner),0.47605137657900476,1,Month-to-month,Fiber optic,Electronic check,91.7,No,Yes,0
+FP (false alarm),0.7015472867641819,11,Month-to-month,Fiber optic,Electronic check,111.4,No,Yes,1
+FN (missed churner),0.24759983859359816,17,One year,Fiber optic,Bank transfer (automatic),98.6,No,Yes,0
+FN (missed churner),0.35715419243961355,15,Month-to-month,DSL,Bank transfer (automatic),64.65,Yes,No,0
+FN (missed churner),0.3171184858487594,56,One year,Fiber optic,Electronic check,98.25,No,No,0
+FN (missed churner),0.38297006246268617,17,Month-to-month,DSL,Electronic check,45.05,No,No,1
+FP (false alarm),0.6790815355284241,9,Month-to-month,Fiber optic,Electronic check,76.85,No,No,0
+FP (false alarm),0.6235608300823076,8,Month-to-month,Fiber optic,Credit card (automatic),74.6,No,No,0
+FN (missed churner),0.43618978785556206,1,Month-to-month,DSL,Mailed check,50.15,No,No,1
+FP (false alarm),0.6423027725866061,3,Month-to-month,Fiber optic,Electronic check,73.85,No,No,1
+FP (false alarm),0.6777167032499177,5,Month-to-month,Fiber optic,Electronic check,82.75,No,Yes,0
+FP (false alarm),0.797876982615041,17,Month-to-month,Fiber optic,Electronic check,94.2,No,No,1
+FP (false alarm),0.5405803502090001,23,Month-to-month,Fiber optic,Mailed check,79.35,No,No,1
+FN (missed churner),0.41185066179217467,19,Month-to-month,Fiber optic,Credit card (automatic),73.85,No,No,0
+FN (missed churner),0.03671179757323943,65,Two year,Fiber optic,Bank transfer (automatic),108.65,Yes,Yes,0
+FN (missed churner),0.3068748505957543,1,Month-to-month,DSL,Credit card (automatic),46.2,No,No,0
+FN (missed churner),0.2679423221292106,56,Month-to-month,Fiber optic,Electronic check,94.45,No,Yes,0
+FP (false alarm),0.6333893086063493,5,Month-to-month,DSL,Electronic check,30.5,No,No,0
+FP (false alarm),0.5159397730250987,1,Month-to-month,DSL,Credit card (automatic),49.8,No,No,0
+FN (missed churner),0.016954034767108106,69,One year,DSL,Credit card (automatic),78.6,Yes,Yes,0
+FN (missed churner),0.3522354880294674,58,Month-to-month,Fiber optic,Credit card (automatic),102.1,No,Yes,0
+FN (missed churner),0.33617872600825205,12,Month-to-month,DSL,Mailed check,29.2,No,No,0
+FP (false alarm),0.6033019989602448,17,Month-to-month,Fiber optic,Electronic check,83.55,No,No,0
+FN (missed churner),0.42706625143728427,1,Month-to-month,DSL,Mailed check,45.3,No,No,0
+FN (missed churner),0.4839666523167975,1,Month-to-month,Fiber optic,Bank transfer (automatic),69.75,No,No,0
+FN (missed churner),0.48184712843882943,17,Month-to-month,Fiber optic,Electronic check,80.85,No,No,0
+FN (missed churner),0.29207625445138014,1,Month-to-month,No,Electronic check,19.3,No internet service,No internet service,0
+FN (missed churner),0.23813819800981456,37,One year,Fiber optic,Electronic check,99.2,Yes,Yes,0
+FP (false alarm),0.5638613552239498,7,Month-to-month,DSL,Electronic check,66.85,No,No,0
+FP (false alarm),0.5823105539882394,20,Month-to-month,Fiber optic,Electronic check,89.95,No,No,1
+FP (false alarm),0.5140099312547782,38,Month-to-month,Fiber optic,Credit card (automatic),101.15,No,No,0
+FP (false alarm),0.5824619914159987,5,Month-to-month,Fiber optic,Mailed check,71.45,No,No,1
+FP (false alarm),0.6931074749925027,1,Month-to-month,Fiber optic,Electronic check,95.85,No,Yes,0
+FP (false alarm),0.5592954960007084,11,Month-to-month,DSL,Electronic check,69.35,No,No,0
+FN (missed churner),0.36556376092000903,3,Month-to-month,Fiber optic,Credit card (automatic),80.1,No,Yes,0
+FN (missed churner),0.17544155934446676,54,One year,Fiber optic,Electronic check,110.35,No,Yes,0
+FN (missed churner),0.19508640468251187,48,One year,Fiber optic,Credit card (automatic),103.25,Yes,No,0
+FP (false alarm),0.6993090199861607,8,Month-to-month,Fiber optic,Electronic check,90.25,No,Yes,0
+FP (false alarm),0.6100135823551041,11,Month-to-month,Fiber optic,Electronic check,90.6,No,No,0
+FN (missed churner),0.49319677441212906,17,Month-to-month,Fiber optic,Bank transfer (automatic),70.4,No,No,0
+FP (false alarm),0.7913348516432026,5,Month-to-month,Fiber optic,Electronic check,84.0,No,No,0
+FP (false alarm),0.7146160115665041,5,Month-to-month,Fiber optic,Electronic check,105.3,No,No,0
+FP (false alarm),0.6795330976139611,12,Month-to-month,DSL,Bank transfer (automatic),49.85,No,No,0
+FP (false alarm),0.7835439531143901,4,Month-to-month,Fiber optic,Electronic check,74.45,No,No,1
+FN (missed churner),0.15324336472897548,31,Month-to-month,DSL,Electronic check,55.25,No,Yes,0
+FN (missed churner),0.2555299679594773,35,Month-to-month,Fiber optic,Credit card (automatic),75.35,No,No,0
+FP (false alarm),0.6643185922829394,7,Month-to-month,Fiber optic,Electronic check,100.4,No,Yes,0
+FP (false alarm),0.5799069445178985,8,Month-to-month,Fiber optic,Credit card (automatic),69.95,No,No,1
+FN (missed churner),0.18259544258071178,18,One year,DSL,Credit card (automatic),82.0,No,Yes,0
+FN (missed churner),0.36313903722458346,60,Month-to-month,Fiber optic,Electronic check,95.75,No,No,0
+FP (false alarm),0.7406090499914477,12,Month-to-month,Fiber optic,Electronic check,105.3,No,No,0
+FN (missed churner),0.05655279010950298,67,One year,Fiber optic,Credit card (automatic),94.35,Yes,Yes,0
+FN (missed churner),0.3949590968758611,6,Month-to-month,DSL,Bank transfer (automatic),44.6,No,No,0
+FN (missed churner),0.2929834795337247,1,Month-to-month,No,Mailed check,19.6,No internet service,No internet service,0
+FN (missed churner),0.3967403176145721,18,Month-to-month,DSL,Credit card (automatic),33.5,No,No,0
+FP (false alarm),0.6187224141572717,2,Month-to-month,DSL,Electronic check,24.5,No,No,0
+FN (missed churner),0.08368141886154098,31,Month-to-month,DSL,Bank transfer (automatic),35.4,Yes,Yes,0
+FP (false alarm),0.5854140482506287,13,Month-to-month,Fiber optic,Electronic check,70.15,No,No,0
+FN (missed churner),0.03746328403265437,53,One year,DSL,Electronic check,60.05,Yes,Yes,1
+FP (false alarm),0.6203561720265183,7,Month-to-month,DSL,Electronic check,44.4,No,Yes,1
+FP (false alarm),0.6477179727352265,4,Month-to-month,Fiber optic,Electronic check,80.1,Yes,No,0
+FN (missed churner),0.18601510048150233,66,One year,Fiber optic,Electronic check,104.05,No,Yes,0
+FN (missed churner),0.2763734935507431,29,Month-to-month,Fiber optic,Credit card (automatic),94.65,Yes,No,0
+FP (false alarm),0.5573487276949962,11,Month-to-month,Fiber optic,Electronic check,94.2,No,Yes,0
+FP (false alarm),0.6124558050460808,1,Month-to-month,DSL,Electronic check,50.15,No,No,0
+FN (missed churner),0.418895798367224,61,Month-to-month,Fiber optic,Electronic check,99.15,No,No,0
+FN (missed churner),0.15724724672391152,47,Month-to-month,Fiber optic,Bank transfer (automatic),70.55,No,No,1
+FN (missed churner),0.18526964373920726,22,Month-to-month,DSL,Electronic check,59.0,Yes,No,0
+FP (false alarm),0.6160457731714599,4,Month-to-month,Fiber optic,Mailed check,80.3,No,No,0
+FP (false alarm),0.6612722300938962,2,Month-to-month,Fiber optic,Electronic check,74.75,No,No,0
+FN (missed churner),0.41920712533211996,32,Month-to-month,Fiber optic,Electronic check,74.4,No,No,1
+FN (missed churner),0.12732963629035293,22,Month-to-month,DSL,Electronic check,55.15,No,Yes,0
+FN (missed churner),0.42548466780059946,1,Month-to-month,DSL,Mailed check,45.4,No,No,0
+FP (false alarm),0.6484109116287597,37,Month-to-month,Fiber optic,Electronic check,100.05,No,No,0
+FP (false alarm),0.508340319795421,2,Month-to-month,DSL,Mailed check,24.3,No,No,0
+FP (false alarm),0.5695782949341075,11,Month-to-month,Fiber optic,Electronic check,84.8,No,No,0
+FN (missed churner),0.20123152120618545,1,Month-to-month,No,Mailed check,19.8,No internet service,No internet service,0
+FN (missed churner),0.24115048160105856,9,Month-to-month,DSL,Mailed check,44.95,No,No,0
+FN (missed churner),0.3499282829437572,8,Month-to-month,DSL,Electronic check,49.85,Yes,No,0
+FP (false alarm),0.5026320442076854,12,Month-to-month,DSL,Credit card (automatic),29.35,No,No,1
+FN (missed churner),0.2207543282231238,43,Month-to-month,DSL,Credit card (automatic),55.55,No,No,1
+FN (missed churner),0.12160774940280024,54,One year,Fiber optic,Bank transfer (automatic),106.55,Yes,No,0
+FN (missed churner),0.43117368522203586,19,One year,Fiber optic,Electronic check,100.95,No,Yes,0
+FN (missed churner),0.05465944213269759,38,One year,DSL,Credit card (automatic),70.15,No,Yes,1
+FN (missed churner),0.300852066039029,1,Month-to-month,DSL,Mailed check,46.3,No,No,0
+FN (missed churner),0.3965725919908012,1,Month-to-month,DSL,Electronic check,54.9,Yes,No,0
+FP (false alarm),0.7611218778919256,21,Month-to-month,Fiber optic,Electronic check,94.3,No,No,0
+FN (missed churner),0.22857465170743815,4,Month-to-month,DSL,Credit card (automatic),61.45,No,Yes,0
+FN (missed churner),0.06880642023580871,70,One year,Fiber optic,Bank transfer (automatic),109.5,Yes,Yes,0
+FN (missed churner),0.4589643850901523,15,Month-to-month,DSL,Electronic check,59.45,No,No,0
+FN (missed churner),0.4340487427844271,26,Month-to-month,Fiber optic,Electronic check,80.5,No,Yes,0
+FN (missed churner),0.40478918528106067,14,Month-to-month,Fiber optic,Credit card (automatic),89.65,No,Yes,0
+FP (false alarm),0.5065886409927092,9,Month-to-month,DSL,Credit card (automatic),69.05,No,No,0
+FN (missed churner),0.2681449646386904,3,Month-to-month,DSL,Electronic check,55.35,Yes,No,0
+FN (missed churner),0.2957579166591777,2,Month-to-month,DSL,Mailed check,45.85,No,No,0
+FN (missed churner),0.31542249790337634,39,Month-to-month,Fiber optic,Electronic check,75.25,No,No,0
+FP (false alarm),0.7239485215315383,1,Month-to-month,Fiber optic,Electronic check,71.25,No,No,1
+FN (missed churner),0.0870049577650225,54,One year,DSL,Credit card (automatic),70.15,No,No,0
+FN (missed churner),0.1892202521444078,19,One year,Fiber optic,Bank transfer (automatic),100.0,No,Yes,0
+FN (missed churner),0.15102094847165123,20,Month-to-month,No,Electronic check,19.4,No internet service,No internet service,0
+FP (false alarm),0.8237574021657204,2,Month-to-month,Fiber optic,Electronic check,84.05,No,No,0
+FN (missed churner),0.038035396214036864,54,Two year,Fiber optic,Bank transfer (automatic),109.75,Yes,Yes,0
+FP (false alarm),0.6314571976788166,12,Month-to-month,Fiber optic,Electronic check,81.45,No,No,0
+FP (false alarm),0.6668200904431005,6,Month-to-month,Fiber optic,Mailed check,94.05,No,No,0
+FN (missed churner),0.45529582427663806,4,One year,Fiber optic,Electronic check,105.65,No,Yes,0
+FN (missed churner),0.10072536128886951,58,Two year,Fiber optic,Bank transfer (automatic),109.45,Yes,No,0
+FP (false alarm),0.7870836179482917,17,Month-to-month,Fiber optic,Electronic check,102.55,No,No,0
+FP (false alarm),0.7519050193833635,3,Month-to-month,Fiber optic,Electronic check,74.95,No,No,0
+FN (missed churner),0.1953395280018412,72,One year,Fiber optic,Electronic check,109.25,No,Yes,0
+FP (false alarm),0.5222041059129887,29,Month-to-month,DSL,Electronic check,45.9,No,No,0
+FP (false alarm),0.5904196788074239,8,Month-to-month,DSL,Electronic check,38.5,Yes,No,0
+FN (missed churner),0.3821555964613723,1,Month-to-month,DSL,Electronic check,50.55,No,No,0
+FN (missed churner),0.4560096372160993,14,Month-to-month,Fiber optic,Credit card (automatic),71.0,No,No,0
+FN (missed churner),0.4661719854176707,30,Month-to-month,DSL,Electronic check,40.3,No,No,1
+FN (missed churner),0.30271041232587487,14,Month-to-month,DSL,Electronic check,65.45,Yes,No,0
+FP (false alarm),0.7929398809694962,14,Month-to-month,Fiber optic,Electronic check,95.8,No,No,1
+FN (missed churner),0.44315819404912565,68,Month-to-month,Fiber optic,Electronic check,100.2,No,No,1
+FP (false alarm),0.7180204541620278,14,Month-to-month,Fiber optic,Electronic check,75.1,No,No,1
+FP (false alarm),0.731790815743452,4,Month-to-month,Fiber optic,Electronic check,70.2,No,No,1
+FP (false alarm),0.5981603790951411,22,Month-to-month,DSL,Electronic check,50.6,No,No,0
+FN (missed churner),0.39303027908909527,49,Month-to-month,Fiber optic,Credit card (automatic),90.85,No,No,1
+FP (false alarm),0.6477245540911286,7,Month-to-month,DSL,Electronic check,24.7,No,No,0
+FP (false alarm),0.5330706619705154,45,Month-to-month,Fiber optic,Bank transfer (automatic),93.9,No,No,1
+FN (missed churner),0.22656154397569267,42,Month-to-month,Fiber optic,Credit card (automatic),74.15,Yes,No,1
+FP (false alarm),0.5482357891307246,15,Month-to-month,Fiber optic,Bank transfer (automatic),83.2,No,No,0
+FN (missed churner),0.4342387634066957,1,Month-to-month,DSL,Mailed check,50.55,No,No,1
+FN (missed churner),0.09788635556015322,72,One year,Fiber optic,Bank transfer (automatic),117.8,Yes,Yes,0
+FP (false alarm),0.5936814880946215,1,Month-to-month,Fiber optic,Mailed check,70.7,No,No,0
+FN (missed churner),0.28112015569430526,43,One year,Fiber optic,Electronic check,100.0,No,Yes,0
+FN (missed churner),0.26660775214427745,1,Month-to-month,DSL,Mailed check,62.05,No,Yes,0
+FP (false alarm),0.7323201656973117,15,Month-to-month,Fiber optic,Electronic check,94.65,No,No,1
+FN (missed churner),0.38380613761532095,5,Month-to-month,DSL,Electronic check,49.2,No,Yes,0
+FN (missed churner),0.002595537318652638,53,Two year,No,Bank transfer (automatic),19.75,No internet service,No internet service,0
+FN (missed churner),0.3325294005210852,1,Month-to-month,DSL,Electronic check,53.95,Yes,Yes,0
+FN (missed churner),0.4740972934893369,37,Month-to-month,Fiber optic,Electronic check,76.25,No,No,1
+FP (false alarm),0.5109807407798633,33,Month-to-month,Fiber optic,Electronic check,107.55,No,No,0
+FN (missed churner),0.04555285606729094,30,One year,DSL,Bank transfer (automatic),85.35,Yes,Yes,0
+FP (false alarm),0.7296806366691756,15,Month-to-month,Fiber optic,Electronic check,103.45,No,Yes,0
+FN (missed churner),0.35186266430317586,40,Month-to-month,DSL,Electronic check,39.3,No,No,1
+FN (missed churner),0.1526317291678095,39,One year,Fiber optic,Credit card (automatic),104.7,Yes,Yes,0
+FP (false alarm),0.7234311136090793,12,Month-to-month,Fiber optic,Electronic check,89.15,No,No,0
+FP (false alarm),0.5073703538532625,16,Month-to-month,Fiber optic,Credit card (automatic),79.95,No,No,0
+FN (missed churner),0.39173761961777825,33,One year,Fiber optic,Electronic check,93.8,No,No,0
+FN (missed churner),0.19593766023459408,7,One year,DSL,Electronic check,49.75,Yes,No,0
+FP (false alarm),0.5360459020316856,47,Month-to-month,Fiber optic,Electronic check,99.7,No,No,1
+FN (missed churner),0.46933586701064417,24,Month-to-month,DSL,Credit card (automatic),40.65,No,No,1
+FP (false alarm),0.8320363145454934,17,Month-to-month,Fiber optic,Electronic check,92.55,No,No,1
+FN (missed churner),0.17572795430595745,8,Month-to-month,No,Bank transfer (automatic),20.15,No internet service,No internet service,0
+FP (false alarm),0.7094240702261465,7,Month-to-month,Fiber optic,Electronic check,96.2,No,No,0
+FP (false alarm),0.5914360775973185,9,Month-to-month,Fiber optic,Electronic check,81.15,Yes,No,0
+FP (false alarm),0.7810879157783025,1,Month-to-month,Fiber optic,Electronic check,90.1,No,No,0
+FN (missed churner),0.2137243394301921,1,Month-to-month,DSL,Mailed check,51.25,No,Yes,0
+FN (missed churner),0.2858905075545843,37,Month-to-month,DSL,Electronic check,64.75,No,No,0
+FP (false alarm),0.541555476985472,26,Month-to-month,Fiber optic,Electronic check,98.65,No,Yes,0
+FP (false alarm),0.6230504320130734,16,Month-to-month,Fiber optic,Bank transfer (automatic),90.8,No,No,0
+FN (missed churner),0.41331715586803175,1,Month-to-month,DSL,Electronic check,50.8,No,Yes,0
+FN (missed churner),0.21915875805775756,53,Month-to-month,Fiber optic,Bank transfer (automatic),85.45,No,No,0
+FP (false alarm),0.7464346016627135,10,Month-to-month,Fiber optic,Electronic check,88.85,No,No,0
+FN (missed churner),0.06528193938330748,54,Month-to-month,DSL,Credit card (automatic),55.0,No,No,0
+FN (missed churner),0.0897860809411637,33,One year,DSL,Mailed check,73.9,No,Yes,0
+FN (missed churner),0.4820226802177817,8,Month-to-month,Fiber optic,Electronic check,84.95,Yes,No,0
+FP (false alarm),0.7045802556727513,21,Month-to-month,Fiber optic,Bank transfer (automatic),95.4,No,No,1
+FN (missed churner),0.29235179939499356,1,Month-to-month,No,Mailed check,19.3,No internet service,No internet service,0
+FN (missed churner),0.008766583150812558,46,Two year,DSL,Credit card (automatic),54.35,No,Yes,0
+FN (missed churner),0.4784308539796347,9,Month-to-month,Fiber optic,Mailed check,94.85,No,Yes,0
+FN (missed churner),0.35876819318527964,32,Month-to-month,Fiber optic,Credit card (automatic),108.15,Yes,Yes,0
+FP (false alarm),0.5901554098429584,16,Month-to-month,Fiber optic,Electronic check,91.55,No,Yes,1
+FN (missed churner),0.09182689303909644,68,One year,Fiber optic,Credit card (automatic),96.55,Yes,No,1
+FN (missed churner),0.13357558742522943,39,One year,Fiber optic,Electronic check,95.55,Yes,Yes,0
+FP (false alarm),0.5218081935827767,34,Month-to-month,Fiber optic,Electronic check,75.55,No,No,1
+FP (false alarm),0.6664615606545052,2,Month-to-month,DSL,Electronic check,51.4,No,No,0
+FN (missed churner),0.02101288098079309,42,One year,DSL,Credit card (automatic),73.9,Yes,Yes,0
+FN (missed churner),0.019251771544767992,33,Two year,No,Mailed check,24.5,No internet service,No internet service,0
+FP (false alarm),0.6943168710176044,1,Month-to-month,DSL,Electronic check,24.7,No,No,0
+FN (missed churner),0.42572119481967385,42,Month-to-month,Fiber optic,Electronic check,99.45,No,Yes,0
+FN (missed churner),0.17021771208565373,12,One year,DSL,Mailed check,74.05,No,Yes,0
+FN (missed churner),0.017994444262991873,65,One year,DSL,Credit card (automatic),72.45,Yes,No,0
+FN (missed churner),0.4790186145130951,68,Month-to-month,Fiber optic,Electronic check,105.3,No,No,1
+FN (missed churner),0.3243677930069866,27,Month-to-month,DSL,Bank transfer (automatic),36.5,No,No,1
+FN (missed churner),0.3485688179095201,59,Month-to-month,Fiber optic,Electronic check,101.1,No,No,0
+FN (missed churner),0.11939531526976625,52,One year,Fiber optic,Credit card (automatic),111.25,Yes,Yes,0
+FN (missed churner),0.3152743452753264,2,Month-to-month,DSL,Mailed check,55.1,Yes,No,0
+FP (false alarm),0.6183675160089641,2,Month-to-month,DSL,Credit card (automatic),24.9,No,No,0
+FN (missed churner),0.14965727500346473,5,Month-to-month,DSL,Credit card (automatic),53.85,Yes,Yes,0
+FN (missed churner),0.16645524543753207,47,One year,Fiber optic,Credit card (automatic),110.85,Yes,Yes,0
+FN (missed churner),0.4128565771452006,43,Month-to-month,Fiber optic,Mailed check,89.55,No,No,1
+FN (missed churner),0.2522248863753676,22,Month-to-month,DSL,Mailed check,40.05,Yes,No,1
+FP (false alarm),0.583351701055569,2,Month-to-month,Fiber optic,Electronic check,70.35,No,No,0
+FN (missed churner),0.28868019341373785,1,Month-to-month,DSL,Mailed check,49.9,No,Yes,0
+FN (missed churner),0.06051436212343221,65,One year,Fiber optic,Electronic check,89.75,Yes,No,0
+FP (false alarm),0.6526335859549312,2,Month-to-month,Fiber optic,Electronic check,70.1,No,No,1
+FP (false alarm),0.5663351341313775,15,Month-to-month,Fiber optic,Bank transfer (automatic),87.75,Yes,No,0
+FP (false alarm),0.5888905105516542,10,Month-to-month,Fiber optic,Electronic check,75.05,No,No,0
+FN (missed churner),0.39671720222693657,5,Month-to-month,DSL,Bank transfer (automatic),67.95,No,Yes,0
+FN (missed churner),0.2588733309155043,29,Month-to-month,DSL,Credit card (automatic),25.1,No,No,0
+FN (missed churner),0.32921142726337294,6,Month-to-month,DSL,Mailed check,55.3,No,No,0
+FN (missed churner),0.25453802092919453,35,One year,Fiber optic,Bank transfer (automatic),102.35,No,No,0
+FN (missed churner),0.15275241703723438,55,Month-to-month,DSL,Bank transfer (automatic),54.55,No,Yes,0
+FN (missed churner),0.09938515667180832,66,One year,Fiber optic,Credit card (automatic),110.9,No,Yes,1
+FP (false alarm),0.6824125229757437,16,Month-to-month,Fiber optic,Electronic check,78.75,No,No,1
+FN (missed churner),0.10456830833669742,34,Month-to-month,DSL,Electronic check,62.65,Yes,Yes,0
+FP (false alarm),0.5586680391109853,38,Month-to-month,Fiber optic,Electronic check,103.65,No,Yes,0
+FP (false alarm),0.645587088010488,5,Month-to-month,Fiber optic,Electronic check,96.55,No,No,0
+FP (false alarm),0.757622612999582,11,Month-to-month,Fiber optic,Electronic check,89.2,No,No,0
+FN (missed churner),0.0659663814870069,51,One year,DSL,Electronic check,59.3,Yes,No,0
+FN (missed churner),0.06025351294735651,38,One year,DSL,Mailed check,62.3,No,Yes,0
+FP (false alarm),0.5184385024294085,35,Month-to-month,Fiber optic,Electronic check,109.95,No,Yes,0
+FN (missed churner),0.43263037903448387,15,Month-to-month,DSL,Electronic check,29.7,No,Yes,0
+FN (missed churner),0.011818389203594988,64,Two year,DSL,Electronic check,47.85,Yes,Yes,0
+FN (missed churner),0.4615170677210291,55,Month-to-month,Fiber optic,Electronic check,98.8,Yes,No,1
+FP (false alarm),0.7470507594045294,6,Month-to-month,Fiber optic,Electronic check,79.7,No,No,1
+FP (false alarm),0.7177624761139152,3,Month-to-month,Fiber optic,Electronic check,80.7,No,No,0
+FN (missed churner),0.17210406804857642,41,Month-to-month,Fiber optic,Bank transfer (automatic),70.25,No,No,0
+FN (missed churner),0.25528553200033105,56,One year,Fiber optic,Electronic check,111.95,No,Yes,1
+FN (missed churner),0.44654250421959935,3,Month-to-month,DSL,Mailed check,35.45,Yes,No,0
+FN (missed churner),0.3789699086989237,9,Month-to-month,DSL,Bank transfer (automatic),44.2,No,No,0

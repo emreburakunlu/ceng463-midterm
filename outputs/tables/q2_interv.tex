@@ -1,0 +1,14 @@
+\begin{tabular}{p{2.6cm}p{4.2cm}ccccrr}
+\toprule
+\textbf{Model} & \textbf{Condition} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{Churn recall} & \textbf{Churn prec.} & \textbf{Missed churners} & \textbf{False alarms} \\
+\midrule
+Logistic regression & no intervention & 0.805 & 0.739 & 0.572 & 0.647 & 158 & 115 \\
+Logistic regression & training-only oversampling & 0.724 & 0.696 & 0.794 & 0.486 & 76 & 310 \\
+Logistic regression & class\_weight='balanced' & 0.719 & 0.691 & 0.797 & 0.480 & 75 & 319 \\
+Naive Bayes (Bernoulli) & no intervention & 0.722 & 0.695 & 0.805 & 0.483 & 72 & 318 \\
+Naive Bayes (Bernoulli) & training-only oversampling & 0.696 & 0.674 & 0.827 & 0.457 & 64 & 362 \\
+Naive Bayes (Bernoulli) & uniform class prior (fit\_prior=False) & 0.701 & 0.679 & 0.835 & 0.462 & 61 & 358 \\
+k-NN & no intervention & 0.794 & 0.736 & 0.615 & 0.609 & 142 & 146 \\
+k-NN & training-only oversampling & 0.686 & 0.665 & 0.832 & 0.448 & 62 & 378 \\
+\bottomrule
+\end{tabular}

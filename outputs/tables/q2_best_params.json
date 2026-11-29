@@ -1,0 +1,14 @@
+{
+  "logreg": {
+    "clf__C": 100,
+    "clf__class_weight": null
+  },
+  "nb": {
+    "clf__alpha": 10.0,
+    "pre__num__kbins__n_bins": 3
+  },
+  "knn": {
+    "clf__n_neighbors": 41,
+    "clf__weights": "uniform"
+  }
+}

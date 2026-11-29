@@ -148,7 +148,7 @@ Four failure modes that would invalidate results even when the code runs without
 \end{enumerate}
 
 \section{Methods and experimental design}
-Questions 2--5 to be completed.
+Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2}. Questions 3--5 to be completed.
 
 \section{Validation scheme, tuning grids, random seeds, and computing environment}
 Seed 463 for splits, cross-validation, noise generation and models. Cross-validation: stratified 5-fold (repeated 3 times for the Q1d demonstration).
@@ -156,7 +156,82 @@ Environment (from \texttt{outputs/tables/environment.json}): Python 3.13.7; nump
 Tuning grids are listed per question when added.
 
 \section{Results and interpretation}
-Questions 2--5 to be completed.
+Results for Question 1 are in Section~2. Questions 3--5 are to be completed.
+
+\subsection{Question 2: classification algorithms and error analysis}\label{sec:q2}
+
+\paragraph{Setup (Q2a, Q2b).}
+All models use the Q1 dataset and frozen split (4{,}201 training and 1{,}401 validation rows; the test split is not read here). Every candidate sits in a pipeline with its own preprocessing and is tuned with the same protocol: grid search with stratified 5-fold cross-validation on the training split, seed 463, \textbf{selection metric Macro-F1} (decision threshold 0.5). The validation split is used only to report results and for error analysis.
+\begin{itemize}
+  \item \textbf{Majority dummy}: always predicts ``stay''.
+  \item \textbf{Logistic regression}: scaled numerics and one-hot categoricals. Grid: $C\in\{10^{-3},\dots,10^{3}\}$ (7 values) $\times$ class weight $\in\{\text{none},\text{balanced}\}$.
+  \item \textbf{Naive Bayes}: the Bernoulli variant, because after discretisation every feature is a binary indicator. Numerics are quantile-binned and one-hot coded, categoricals one-hot coded (Gaussian NB would need a normality assumption that \texttt{tenure} and the charges clearly violate). Grid: smoothing $\alpha\in\{0.1,\dots,50\}$ (8 values) $\times$ number of bins $\in\{2,3,5,10\}$; the bin count is the controlled representation choice.
+  \item \textbf{k-NN}: scaled numerics and one-hot categoricals. Grid: $k\in\{5,11,21,41,81,161\}$ $\times$ weights $\in\{\text{uniform},\text{distance}\}$.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q2_tuning.tex}
+\caption{Selected configurations and 5-fold CV scores on the training split (mean $\pm$ std over folds).}\label{tab:q2tuning}
+\end{table}
+
+The three real models are close in CV Macro-F1: logistic regression and k-NN tie at 0.738 (difference 0.0005, far below the fold standard deviation of 0.010--0.013), Naive Bayes is lower at 0.713, and the dummy reaches 0.424. Logistic regression is the top-ranked configuration and also has the best CV ROC-AUC and PR-AUC, so I treat it as the finalised candidate. Two sensitivity notes: logistic-regression Macro-F1 is flat for $C\ge0.1$ (all within 0.001), so the exact $C=100$ is not meaningful, and only strong regularisation hurts (at $C=0.001$ the model predicts ``stay'' for almost everyone, Macro-F1 0.534). For Naive Bayes the smoothing hardly matters ($\alpha$ from 0.1 to 10 changes CV Macro-F1 by 0.0005), while the representation matters a little more: 2 or 3 bins score about 0.005 higher than 5 or 10 bins (still inside the fold noise), which would be consistent with finer bins adding sparse, noisy indicators for a training set of this size.
+
+\paragraph{Validation results (Q2c).}
+\begin{table}[H]\centering\small
+\input{\tabdir/q2_val.tex}
+\caption{Validation metrics (1{,}401 rows, 369 churners; positive class = churn, threshold 0.5).}\label{tab:q2val}
+\end{table}
+\begin{table}[H]\centering\small
+\input{\tabdir/q2_perclass.tex}
+\caption{Per-class precision (P), recall (R) and F1 on the validation split.}\label{tab:q2perclass}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q2_confusion_matrices.png}
+\caption{Confusion matrices on the validation split (rows: true class, columns: predicted class).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{q2_roc_pr.png}
+\caption{ROC and precision--recall curves on the validation split. The dotted line in the right panel is the churn prevalence (0.263), the PR-AUC of a random scorer.}
+\end{figure}
+
+\emph{Which measure is most useful here?} Accuracy is the least informative: the dummy reaches 0.737 while detecting no churner at all, and logistic regression, the most accurate model, is only about 7 points above it. ROC-AUC is nearly identical for the three models (0.827--0.830) because it is dominated by the many easy ``stay'' customers. Macro-F1 and the churn-class recall/precision pair separate the models and show their different error trade-offs (logistic regression and k-NN are conservative; Naive Bayes flags 80\,\% of churners but half its alarms are wrong), and PR-AUC ranks the models by how well they rank churners, the quantity a retention team needs. I therefore use \textbf{Macro-F1 for selection and PR-AUC with churn recall for interpretation}. The right operating point also depends on costs, which the dataset does not provide.
+
+\paragraph{Class imbalance (Q2d).}
+Accuracy hides the main failure. Logistic regression (accuracy 0.805) misses 158 of 369 churners (recall 0.572), and k-NN misses 142; both look good in aggregate. Table~\ref{tab:q2interv} changes only the imbalance handling, with hyperparameters fixed at the tuned values. Oversampling duplicates training churners at random until both classes have 3{,}093 rows and never touches validation data; class weighting is available for logistic regression, and a uniform class prior plays the same role for Naive Bayes.
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q2_interv.tex}
+\caption{Effect of imbalance handling on the validation split (369 churners, 1{,}032 stayers).}\label{tab:q2interv}
+\end{table}
+
+Both interventions behave as expected: for logistic regression, class weighting cuts the missed churners from 158 to 75 (recall 0.572 to 0.797) but false alarms rise from 115 to 319, so precision falls from 0.647 to 0.480 and accuracy drops by 8.6 points to 0.719; oversampling gives nearly the same result as class weighting. For k-NN, oversampling raises recall from 0.615 to 0.832 and lowers Macro-F1 from 0.736 to 0.665. Naive Bayes already over-predicts churn, so extra balancing pushes it further. Under Macro-F1 at threshold 0.5 none of the interventions improves any model, since Macro-F1 already counts both classes equally and the tuned models sit at a sensible balance for it; the interventions are useful only if missing a churner costs clearly more than a false alarm. Ranking quality (PR-AUC) is almost unchanged (0.629 vs 0.627--0.633 for logistic regression), so these interventions mainly move the decision threshold rather than improving what the model has learned.
+
+\paragraph{Error analysis of logistic regression (Q2e).}
+On the validation split logistic regression makes 158 false negatives (missed churners) and 115 false positives (false alarms), 273 errors in total. Table~\ref{tab:q2errors} lists the 14 most confident errors (7 per type) and Table~\ref{tab:q2seg} summarises error rates by segment. Test labels were not used.
+
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q2_errors.tex}
+\caption{The 14 most confident validation errors of logistic regression (FN = missed churner, FP = false alarm). The complete list of 273 errors is saved in \texttt{outputs/tables/q2\_misclassified\_all.csv}.}\label{tab:q2errors}
+\end{table}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q2_segments.tex}
+\caption{Validation error rates by segment (logistic regression, threshold 0.5).}\label{tab:q2seg}
+\end{table}
+
+\emph{Pattern 1: loyal-looking churners are missed (cases 1--7).} All seven confident false negatives are on one- or two-year contracts, have tenure of 33--69 months and mostly cheap or low-risk plans (no internet service or DSL), and receive churn probabilities of 0.00--0.02. Overall, the model flags none of the 43 churners with a one-year contract and none of the 8 with a two-year contract, and misses 98\,\% of churners with tenure above 48 months. These customers look exactly like stayers in the available columns, so the model cannot separate them; their reasons for leaving (moving, a competing offer, life events) are not in the data, which is an irreducible-error hypothesis I cannot verify here.
+\emph{Pattern 2: the typical churn profile is over-predicted (cases 8--14).} The seven confident false alarms are all month-to-month, fibre-optic, electronic-check customers with tenure of 2--17 months and monthly charges of 83--103. This segment really does churn often (electronic-check customers churn at 45\,\%), so the model's high probabilities of 0.79--0.85 are reasonable and a sizeable minority of such customers simply stay. Month-to-month contracts account for 81\,\% of all errors and fibre for 61\,\%.
+
+\emph{Proposed improvements (not tested on held-out data).} (i) For Pattern 1, add features that carry the missing information, such as support calls, outages, price increases and contract-renewal dates; with the current columns no model should be expected to catch these customers. (ii) For Pattern 2, use the predicted probability as a risk score for ranking and retention offers rather than a hard label, and add contract $\times$ tenure $\times$ service interactions or a tree model, which Q4 tests. (iii) Choose the threshold from business costs; a small out-of-fold sweep suggests 0.40 (Table~\ref{tab:q2th}), but the gain is smaller than the CV noise, so I do not adopt it.
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q2_threshold_val.tex}
+\caption{Logistic regression at the default threshold and at the out-of-fold optimum (0.40, chosen on training-split predictions only), evaluated on validation data.}\label{tab:q2th}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\linewidth]{q2_threshold.png}
+\caption{Out-of-fold Macro-F1, churn recall and churn precision against the decision threshold (training split).}
+\end{figure}
+
 
 \section{Error analysis, robustness, uncertainty, and limitations}
 To be completed.

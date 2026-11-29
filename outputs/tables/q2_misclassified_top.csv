@@ -1,0 +1,15 @@
+error,p_churn,tenure,Contract,InternetService,PaymentMethod,MonthlyCharges,OnlineSecurity,TechSupport,SeniorCitizen
+FN (missed churner),0.0018628520299159752,59,Two year,No,Mailed check,19.35,No internet service,No internet service,0
+FN (missed churner),0.002595537318652638,53,Two year,No,Bank transfer (automatic),19.75,No internet service,No internet service,0
+FN (missed churner),0.008766583150812558,46,Two year,DSL,Credit card (automatic),54.35,No,Yes,0
+FN (missed churner),0.011818389203594988,64,Two year,DSL,Electronic check,47.85,Yes,Yes,0
+FN (missed churner),0.016954034767108106,69,One year,DSL,Credit card (automatic),78.6,Yes,Yes,0
+FN (missed churner),0.017994444262991873,65,One year,DSL,Credit card (automatic),72.45,Yes,No,0
+FN (missed churner),0.019251771544767992,33,Two year,No,Mailed check,24.5,No internet service,No internet service,0
+FP (false alarm),0.8462911887720649,4,Month-to-month,Fiber optic,Electronic check,83.25,No,No,1
+FP (false alarm),0.8320363145454934,17,Month-to-month,Fiber optic,Electronic check,92.55,No,No,1
+FP (false alarm),0.8237574021657204,2,Month-to-month,Fiber optic,Electronic check,84.05,No,No,0
+FP (false alarm),0.797876982615041,17,Month-to-month,Fiber optic,Electronic check,94.2,No,No,1
+FP (false alarm),0.7929398809694962,14,Month-to-month,Fiber optic,Electronic check,95.8,No,No,1
+FP (false alarm),0.7913348516432026,5,Month-to-month,Fiber optic,Electronic check,84.0,No,No,0
+FP (false alarm),0.7870836179482917,17,Month-to-month,Fiber optic,Electronic check,102.55,No,No,0
