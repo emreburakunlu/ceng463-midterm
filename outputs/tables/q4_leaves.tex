@@ -1,0 +1,14 @@
+\begin{tabular}{p{7.2cm}rrrrl}
+\toprule
+\textbf{Decision path (conditions joined by AND)} & \textbf{n train} & \textbf{Churn (train)} & \textbf{n val} & \textbf{Churn (val)} & \textbf{Predicts} \\
+\midrule
+Contract=Month-to-month AND InternetService=Fiber optic AND tenure <= 13.5 & 565 & 0.706 & 203 & 0.690 & churn \\
+Contract=Month-to-month AND NOT InternetService=Fiber optic AND tenure <= 4.5 & 387 & 0.447 & 114 & 0.368 & stay \\
+Contract=Month-to-month AND InternetService=Fiber optic AND tenure > 13.5 & 701 & 0.418 & 219 & 0.416 & stay \\
+Contract=Month-to-month AND NOT InternetService=Fiber optic AND tenure > 4.5 & 630 & 0.203 & 238 & 0.189 & stay \\
+NOT Contract=Month-to-month AND InternetService=Fiber optic AND tenure <= 71.5 & 475 & 0.154 & 173 & 0.162 & stay \\
+NOT Contract=Month-to-month AND NOT InternetService=Fiber optic AND Contract=One year & 561 & 0.061 & 185 & 0.086 & stay \\
+NOT Contract=Month-to-month AND InternetService=Fiber optic AND tenure > 71.5 & 94 & 0.011 & 38 & 0.053 & stay \\
+NOT Contract=Month-to-month AND NOT InternetService=Fiber optic AND NOT Contract=One year & 788 & 0.009 & 231 & 0.022 & stay \\
+\bottomrule
+\end{tabular}

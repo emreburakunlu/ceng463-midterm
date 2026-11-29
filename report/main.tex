@@ -148,7 +148,7 @@ Four failure modes that would invalidate results even when the code runs without
 \end{enumerate}
 
 \section{Methods and experimental design}
-Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2} and Question 3 in Section~\ref{sec:q3}. Questions 4--5 to be completed.
+Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2} and Question 3 in Section~\ref{sec:q3} and Question 4 in Section~\ref{sec:q4}. Question 5 to be completed.
 
 \section{Validation scheme, tuning grids, random seeds, and computing environment}
 Seed 463 for splits, cross-validation, noise generation and models. Cross-validation: stratified 5-fold (repeated 3 times for the Q1d demonstration).
@@ -156,7 +156,7 @@ Environment (from \texttt{outputs/tables/environment.json}): Python 3.13.7; nump
 Tuning grids are listed per question when added.
 
 \section{Results and interpretation}
-Results for Question 1 are in Section~2. Questions 4--5 are to be completed.
+Results for Question 1 are in Section~2. Question 5 is to be completed.
 
 \subsection{Question 2: classification algorithms and error analysis}\label{sec:q2}
 
@@ -313,6 +313,105 @@ The model for residual analysis is the random forest, because it has the lowest 
   \item \textbf{Heteroscedasticity.} The median absolute residual grows with the predicted value: 0.123 (predictions up to 1), 0.189 (1--2), 0.309 (2--3), 0.409 (above 3); the Spearman correlation between absolute residual and prediction is 0.34. Errors scale with price, as expected for a skewed target; the OLS residual plot (top right of Figure~\ref{fig:q3res}) shows the same fan shape, and in both models the capped blocks appear as a horizontal band at actual 5.0 (left panels), which is the diagonal line residual $=5-$prediction (right panels).
 \end{itemize}
 \emph{Implications.} A log-transformed target would stabilise the error variance; a censored-regression (Tobit-type) loss or excluding capped blocks from evaluation would treat the cap honestly; and geographic features such as distance to the coast or the mean price of neighbouring blocks should help the over-prediction cases. None of these was tested. A caveat on all Q3 numbers: neighbouring block groups are spatially correlated, so a random split places neighbours in both training and validation data, which makes location-aware models (the forest) look better than they would on a new region.
+
+\subsection{Question 4: decision trees, bagging and boosting}\label{sec:q4}
+
+\paragraph{Setup (Q4a).}
+The classification task, frozen split and protocol are those of Q1--Q2: 5-fold stratified CV on the training split with the same folds (seed 463), selection metric Macro-F1, decision threshold 0.5, validation split for reporting, test split untouched. The pipelines impute and one-hot encode but do not scale (trees are invariant to monotone transformations). As the reference I use logistic regression with the tuned values from Q2 ($C=100$, no class weights), the strongest non-tree model there.
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q4_tuning.tex}
+\caption{Grids searched (5-fold CV, Macro-F1) and selected settings. Random forest used 300 trees in the grid; the number of trees is studied separately below. AdaBoost's best setting is at the edge of the grid (learning rate 1.0 and 400 rounds), so it may not be a true optimum.}\label{tab:q4tuning}
+\end{table}
+
+\paragraph{Single tree (Q4b).}
+Table~\ref{tab:q4crit} compares the two split criteria; \texttt{log\_loss} in scikit-learn is the same as entropy. The best Gini and entropy trees differ by 0.003 in CV Macro-F1 (0.725 against 0.728, with fold standard deviations of 0.025 and 0.018), and the mean CV score over the whole grid is the same for both (0.699 and 0.698), so I see no evidence that either criterion is better on this data. The 0.04 gap in validation Macro-F1 (0.690 against 0.730) comes from different depth and leaf choices and a hard threshold, while the validation ROC-AUC is nearly identical (0.819 against 0.815).
+\begin{table}[H]\centering\small
+\input{\tabdir/q4_criterion.tex}
+\caption{Best tree for each criterion (selected by CV on the training split).}\label{tab:q4crit}
+\end{table}
+For depth, leaf size and cost-complexity pruning, the best CV Macro-F1 is 0.728 at depth 6, minimum leaf 10 and $\alpha_{ccp}\le0.0005$; very shallow trees (depth 3) or heavy pruning ($\alpha_{ccp}=0.003$) drop to 0.675 and 0.703, and unrestricted growth or a leaf size of 50 drops to 0.712 and 0.717 (\texttt{outputs/tables/q4\_tree\_sensitivity.csv}). Macro-F1 at threshold 0.5 jumps when a leaf's majority class flips, so it is not smooth in these parameters.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_small_tree.png}
+\caption{A small tree (depth 3, entropy, minimum leaf 10) fitted on the training split. Orange = ``stay'', blue = ``churn''; \texttt{value} = [stay, churn] counts.}\label{fig:q4tree}
+\end{figure}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q4_leaves.tex}
+\caption{All eight decision paths of the small tree with training and validation statistics.}\label{tab:q4leaves}
+\end{table}
+The small tree reaches validation Macro-F1 0.679, accuracy 0.792 and ROC-AUC 0.804, only 0.015 AUC below the tuned depth-6 tree (0.819), at a fraction of the complexity. Three paths show how it works:
+\begin{enumerate}
+  \item \emph{Month-to-month contract, fibre-optic internet, tenure of at most 13.5 months $\to$ churn.} 565 training customers, 70.6\,\% churned (69.0\,\% of 203 validation customers). This is the only path labelled ``churn'': new customers on flexible fibre contracts are the highest-risk group.
+  \item \emph{Month-to-month, no fibre, tenure above 4.5 months $\to$ stay.} 630 customers with 20.3\,\% churn (18.9\,\% on validation): cheaper or DSL customers who survived the first months mostly stay.
+  \item \emph{One- or two-year contract (not month-to-month), no fibre, not a one-year contract (so a two-year contract) $\to$ stay.} 788 customers, 0.9\,\% churn (2.2\,\% on validation): the safest group.
+\end{enumerate}
+The path of month-to-month fibre customers with longer tenure (701 customers, 41.8\,\% churn) is also informative: its probability is high but still below 0.5, so a depth-3 tree predicts ``stay'' and misses many churners; this is why the tuned trees need more depth to reach a good Macro-F1.
+
+\paragraph{Random forest (Q4c).}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_rf_studies.png}
+\caption{Random forest studies, one parameter at a time with the others at the tuned values (300 trees, max features 0.5, minimum leaf 5, unlimited depth). Training uses the training split, validation uses the validation split.}\label{fig:q4rf}
+\end{figure}
+\begin{table}[H]\centering\small
+\input{\tabdir/q4_rf_maxfeat.tex}
+\caption{Effect of the number of features tried per split (45 features after one-hot encoding). ``Mean tree correlation'' is the mean pairwise Pearson correlation of the 300 trees' predicted churn probabilities on the validation rows.}\label{tab:q4maxfeat}
+\end{table}
+\begin{itemize}
+  \item \textbf{Number of trees.} Validation ROC-AUC rises from 0.735 (one tree) to 0.801 (5 trees), 0.824 (100) and 0.827 (400), and then stays flat (0.827 at 800). Adding trees reduces variance but never overfits, because averaging more predictions cannot increase the variance. The training--validation gap does not widen with more trees.
+  \item \textbf{Maximum depth.} Training AUC increases from 0.836 at depth 1 to 0.964 for unlimited depth; validation AUC peaks at depth 5 (0.834) and declines slightly to 0.827. Deep trees overfit individually, and averaging only partly repairs this.
+  \item \textbf{Maximum features.} Validation AUC is best with 2--7 features per split (0.834--0.835) and falls to 0.823 when all 45 are used (plain bagging). A bootstrap experiment shows how much bagging itself helps: a single fully grown tree (minimum leaf 1) has validation AUC $0.651\pm0.012$ over 30 bootstrap fits, against 0.827 for the forest.
+\end{itemize}
+\emph{Why bagging and random feature selection help, and what my data show.} Bagging reduces variance: individual deep trees are unstable (a standard deviation of 0.012 in AUC across resamples and a mean AUC of only 0.651), and averaging 300 of them gives 0.827. Random feature selection is meant to reduce the correlation between trees so that the average gains more. In Table~\ref{tab:q4maxfeat}, however, the correlation of predicted probabilities does \emph{not} fall with fewer features: it is 0.568 with 1 feature, highest (0.612) with 4, and lowest (0.548) with all 45. I interpret this carefully, since deep trees give noisy leaf probabilities, which lowers the measured correlation for the strongest-fitting trees; the measure is confounded with how noisy the trees are, and I did not test this explanation. What the table does show is that restricting the features helps the single trees themselves (validation AUC 0.754--0.763 with 1--7 features, against 0.734 with 45) and the forest (+0.011 AUC for 7 features against 45). So in this experiment the gain from randomisation comes mainly from less overfit individual trees, and the textbook decorrelation explanation is not confirmed by the correlation I measured.
+
+\paragraph{Boosting (Q4d).}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{q4_boosting_curves.png}
+\caption{Validation ROC-AUC and Macro-F1 against the number of estimators for several learning rates (AdaBoost with the tuned decision stumps; gradient boosting with trees of depth 2).}\label{fig:q4boost}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_gb_logloss.png}
+\caption{Gradient boosting: training and validation log-loss against the number of estimators.}\label{fig:q4gb}
+\end{figure}
+\begin{itemize}
+  \item \textbf{Learning rate and number of estimators trade off.} With a small learning rate more rounds are needed: gradient boosting with $\eta=0.01$ is still improving at 400 rounds (validation AUC 0.833), $\eta=0.03$ peaks near 300 rounds (0.835), and $\eta=0.1$ peaks near 50--100 rounds (0.835).
+  \item \textbf{Boosting can overfit; bagging cannot be made to overfit by adding trees.} For $\eta=0.3$ the training log-loss falls to 0.270 at 400 rounds while the validation log-loss rises from 0.431 (50 rounds) to 0.479 and the validation AUC from its peak of about 0.834 to 0.814. For $\eta=0.1$ the validation log-loss is lowest at 50--100 rounds (0.427) and then reaches 0.439 at 400. By contrast the forest's validation AUC is flat after 100 trees. AdaBoost with $\eta=1$ plateaus quickly (AUC 0.832 at 50 and 400 rounds).
+  \item \textbf{Macro-F1 depends on the threshold.} For small learning rates and few rounds AdaBoost and gradient boosting predict ``stay'' for everybody at threshold 0.5 (Macro-F1 0.424) although their AUC is already 0.76--0.82, because the probabilities are still close to the prior; Macro-F1 is therefore a poor guide to the early part of the curves, and AUC and log-loss are more reliable.
+\end{itemize}
+\emph{Sequential versus independent learners.} The forest trains deep, low-bias, high-variance trees independently on bootstrap samples and averages them, which reduces variance only. Boosting trains shallow, high-bias trees (stumps for AdaBoost, depth 2 for gradient boosting) one after another, each fitted to the errors of the ensemble so far (re-weighted examples for AdaBoost, gradient of the loss for gradient boosting), which reduces bias step by step. This is why boosting needs a learning rate and a stopping point, while the forest only needs enough trees. AdaBoost's probabilities are vote shares that are not calibrated, so I do not use its log-loss.
+
+\paragraph{Comparison (Q4e).}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q4_comparison.tex}
+\caption{Tuned models on the validation split. Training time: median of 3 fits on the training split (random forest single-threaded), inference time: median of 5 predictions of 1{,}401 validation rows, on the author's laptop (Apple Silicon); times vary from run to run. Churn P/R = precision and recall of the churn class.}\label{tab:q4comp}
+\end{table}
+All five models are within 0.010 in CV Macro-F1 (0.728 to 0.738) and the fold standard deviations are 0.007--0.018, so no model is clearly better. On the validation split AdaBoost has the highest Macro-F1 (0.745) and accuracy (0.810), gradient boosting the highest ROC-AUC (0.835) and PR-AUC (0.647), and logistic regression remains competitive (Macro-F1 0.739) at a fraction of the cost. Random forest and the single tree are the weakest in Macro-F1 at the 0.5 threshold, although the forest's AUC (0.827) equals that of logistic regression. Cost differs by orders of magnitude: logistic regression, tree and gradient boosting need 0.02--0.4\,s to train and 4--6\,ms to predict, whereas the forest and AdaBoost (400 rounds) need about 1--1.3\,s and 36--41\,ms. The single tree is the most interpretable model, with a validation AUC 0.016 below the best model.
+
+\emph{Feature importance.} Table~\ref{tab:q4imp} and Figure~\ref{fig:q4imp} compare built-in impurity importance (summed over the one-hot columns of each original feature, computed on training data) with permutation importance on held-out validation data (drop in ROC-AUC when an original column is shuffled, 20 repeats).
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q4_importance.tex}
+\caption{Importance of the eight most important original features (sorted by random-forest permutation importance). Built-in importances sum to 1; permutation importances are AUC drops.}\label{tab:q4imp}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_importance.png}
+\caption{Random forest: built-in versus permutation importance of the ten features with the largest permutation importance.}\label{fig:q4imp}
+\end{figure}
+Both measures put \texttt{Contract}, \texttt{tenure} and \texttt{InternetService} at the top for most models, in line with the small tree. The rank agreement between the two measures (Spearman) is 0.92 for the single tree, 0.94 for gradient boosting, but only 0.77 for the forest and 0.78 for AdaBoost. The disagreements are informative: built-in importance gives \texttt{TotalCharges} 0.275 in AdaBoost and 0.137 (with \texttt{MonthlyCharges} 0.140) in the forest, whereas their permutation importance is 0.008, 0.005 and 0.010; and \texttt{gender}, which has no relation to churn (Q1), gets 0.025 built-in importance in the forest and about zero permutation importance.
+
+\emph{Two cases where importance misleads.}
+\begin{enumerate}
+  \item \textbf{Impurity importance favours features with many distinct values.} I appended a column of pure random noise (and a random binary column) to the training data of the forest. Table~\ref{tab:q4case1} shows that the noise numeric column receives impurity importance 0.091 and ranks 5th of 47 columns, above 41 of the 45 real columns, while its permutation importance on validation data is $-0.002$ (rank 47, i.e.\ no value). Impurity importance measures how often a column was used to split the training data, and a continuous column offers many split points to fit noise; it says nothing about usefulness on new data.
+  \item \textbf{Correlated features share credit and are individually understated.} \texttt{tenure}, \texttt{MonthlyCharges} and \texttt{TotalCharges} are linked ($\texttt{TotalCharges}\approx\texttt{tenure}\times\texttt{MonthlyCharges}$, Q1). Permuting one of them leaves the model able to rebuild the information from the others, so the individual drops are small (Table~\ref{tab:q4case2}: 0.028, 0.009 and 0.006, together 0.043), while permuting the three jointly costs 0.062, 44\,\% more than the sum, and more than \texttt{Contract} (0.052). Looking at any single one of these rows would suggest that billing information matters little.
+\end{enumerate}
+\begin{table}[H]\centering\small
+\input{\tabdir/q4_case1.tex}
+\caption{Case 1: random noise columns added to the training and validation data of the random forest.}\label{tab:q4case1}
+\end{table}
+\begin{table}[H]\centering\small
+\input{\tabdir/q4_case2.tex}
+\caption{Case 2: validation AUC drop (baseline AUC 0.827) of the random forest when columns are permuted separately or together.}\label{tab:q4case2}
+\end{table}
+Importances describe what the fitted model uses, not what causes churn, and they should not be read as causal. All tuning in this question used cross-validation on the training split; validation data served for curves, comparisons and importance only, and the test split was not used.
 
 \section{Error analysis, robustness, uncertainty, and limitations}
 To be completed.

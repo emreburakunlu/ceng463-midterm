@@ -53,3 +53,35 @@ GRIDS = {
 }
 
 DISPLAY = {"dummy": "Majority dummy", "logreg": "Logistic regression", "nb": "Naive Bayes (Bernoulli)", "knn": "k-NN"}
+
+
+# ---------------- Q4: trees and ensembles ----------------
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier, RandomForestClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+
+def build_tree_model(name: str, n_jobs: int = -1) -> Pipeline:
+    """Tree-family pipelines: impute + one-hot, no scaling (trees are invariant to monotone scaling)."""
+    pre = make_preprocessor("tree")
+    if name == "tree":
+        clf = DecisionTreeClassifier(random_state=SEED)
+    elif name == "rf":
+        clf = RandomForestClassifier(n_estimators=300, random_state=SEED, n_jobs=n_jobs)
+    elif name == "ada":
+        clf = AdaBoostClassifier(estimator=DecisionTreeClassifier(max_depth=1, random_state=SEED), random_state=SEED)
+    elif name == "gb":
+        clf = GradientBoostingClassifier(random_state=SEED)
+    else:
+        raise ValueError(name)
+    return Pipeline([("pre", pre), ("clf", clf)])
+
+
+GRIDS_Q4 = {
+    "tree": {"clf__criterion": ["gini", "entropy"], "clf__max_depth": [2, 3, 4, 5, 6, 8, 10, None],
+             "clf__min_samples_leaf": [1, 5, 10, 20, 50], "clf__ccp_alpha": [0.0, 0.0005, 0.001, 0.003]},
+    "rf": {"clf__max_depth": [5, 8, 12, None], "clf__max_features": ["sqrt", 0.5, 1.0], "clf__min_samples_leaf": [1, 5]},
+    "ada": {"clf__n_estimators": [50, 100, 200, 400], "clf__learning_rate": [0.03, 0.1, 0.3, 1.0],
+            "clf__estimator__max_depth": [1, 2]},
+    "gb": {"clf__n_estimators": [50, 100, 200, 400], "clf__learning_rate": [0.01, 0.03, 0.1, 0.3], "clf__max_depth": [1, 2, 3]},
+}
+DISPLAY.update({"tree": "Decision tree", "rf": "Random forest", "ada": "AdaBoost", "gb": "Gradient boosting"})

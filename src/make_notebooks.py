@@ -8,7 +8,10 @@ SRC = Path(__file__).resolve().parent
 NB = SRC.parent / "notebooks"
 NB.mkdir(exist_ok=True)
 
+only = set(sys.argv[1:])
 for script in sorted(SRC.glob("q[0-9]_*.py")):
+    if only and script.stem not in only:
+        continue
     text = script.read_text()
     cells = []
     for chunk in re.split(r"^# %%", text, flags=re.M):

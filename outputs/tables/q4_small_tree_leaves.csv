@@ -1,0 +1,9 @@
+leaf,rule,n_train,train_churn_rate,n_val,val_churn_rate,prediction
+13,Contract_Month-to-month AND InternetService_Fiber optic AND tenure <= 13.5,565,0.7061946902654868,203,0.6896551724137931,churn
+10,Contract_Month-to-month AND NOT InternetService_Fiber optic AND tenure <= 4.5,387,0.4470284237726098,114,0.3684210526315789,stay
+14,Contract_Month-to-month AND InternetService_Fiber optic AND tenure > 13.5,701,0.41797432239657634,219,0.4155251141552511,stay
+11,Contract_Month-to-month AND NOT InternetService_Fiber optic AND tenure > 4.5,630,0.20317460317460317,238,0.18907563025210083,stay
+6,NOT Contract_Month-to-month AND InternetService_Fiber optic AND tenure <= 71.5,475,0.15368421052631578,173,0.16184971098265896,stay
+4,NOT Contract_Month-to-month AND NOT InternetService_Fiber optic AND Contract_One year,561,0.06060606060606061,185,0.08648648648648649,stay
+7,NOT Contract_Month-to-month AND InternetService_Fiber optic AND tenure > 71.5,94,0.010638297872340425,38,0.05263157894736842,stay
+3,NOT Contract_Month-to-month AND NOT InternetService_Fiber optic AND NOT Contract_One year,788,0.008883248730964468,231,0.021645021645021644,stay

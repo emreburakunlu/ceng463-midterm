@@ -1,0 +1,11 @@
+\begin{tabular}{p{3.1cm}ccccccrr}
+\toprule
+\textbf{Model} & \textbf{CV Macro-F1} & \textbf{Val acc.} & \textbf{Val Macro-F1} & \textbf{Val ROC-AUC} & \textbf{Val PR-AUC} & \textbf{Churn P / R} & \textbf{Train time (s)} & \textbf{Inference (ms)} \\
+\midrule
+Logistic regression (Q2 reference) & 0.738 +/- 0.010 & 0.805 & 0.739 & 0.830 & 0.629 & 0.65 / 0.57 & 0.025 & 4.4 \\
+Decision tree & 0.728 +/- 0.018 & 0.783 & 0.690 & 0.819 & 0.604 & 0.62 / 0.45 & 0.023 & 4.5 \\
+Random forest & 0.732 +/- 0.014 & 0.784 & 0.703 & 0.827 & 0.628 & 0.61 / 0.49 & 1.323 & 41.4 \\
+AdaBoost & 0.738 +/- 0.007 & 0.810 & 0.745 & 0.832 & 0.640 & 0.66 / 0.58 & 0.987 & 36.2 \\
+Gradient boosting & 0.737 +/- 0.011 & 0.803 & 0.732 & 0.835 & 0.647 & 0.65 / 0.55 & 0.360 & 5.9 \\
+\bottomrule
+\end{tabular}
