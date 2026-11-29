@@ -1,0 +1,16 @@
+{
+  "ridge": {
+    "alpha": 1.0
+  },
+  "lasso": {
+    "alpha": 1.778279410038923e-05
+  },
+  "tree": {
+    "max_depth": 16,
+    "min_samples_leaf": 20
+  },
+  "rf": {
+    "max_features": 0.33,
+    "min_samples_leaf": 1
+  }
+}

@@ -30,7 +30,7 @@ IBM Telco Customer Churn (7{,}043 customers, 21 columns), a real telecom custome
 Features are 3 numeric (\texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges}), 1 binary-coded (\texttt{SeniorCitizen}) and 15 categorical columns (demographics, services, contract, billing); \texttt{customerID} is an identifier.
 Source: \url{https://github.com/IBM/telco-customer-churn-on-icp4d}.
 
-\paragraph{Regression dataset (Q3).} To be added with Question 3.
+\paragraph{Regression dataset (Q3).} California Housing (20{,}640 census block groups, 8 numeric predictors, target: median house value), described in Section~\ref{sec:q3}.
 
 \section{Data audit, preprocessing, and leakage controls (Question 1)}
 
@@ -148,7 +148,7 @@ Four failure modes that would invalidate results even when the code runs without
 \end{enumerate}
 
 \section{Methods and experimental design}
-Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2}. Questions 3--5 to be completed.
+Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2} and Question 3 in Section~\ref{sec:q3}. Questions 4--5 to be completed.
 
 \section{Validation scheme, tuning grids, random seeds, and computing environment}
 Seed 463 for splits, cross-validation, noise generation and models. Cross-validation: stratified 5-fold (repeated 3 times for the Q1d demonstration).
@@ -156,7 +156,7 @@ Environment (from \texttt{outputs/tables/environment.json}): Python 3.13.7; nump
 Tuning grids are listed per question when added.
 
 \section{Results and interpretation}
-Results for Question 1 are in Section~2. Questions 3--5 are to be completed.
+Results for Question 1 are in Section~2. Questions 4--5 are to be completed.
 
 \subsection{Question 2: classification algorithms and error analysis}\label{sec:q2}
 
@@ -232,6 +232,87 @@ On the validation split logistic regression makes 158 false negatives (missed ch
 \caption{Out-of-fold Macro-F1, churn recall and churn precision against the decision threshold (training split).}
 \end{figure}
 
+
+\subsection{Question 3: regression, regularisation and generalisation}\label{sec:q3}
+
+\paragraph{Dataset and audit (Q3a).}
+California Housing (1990 census, scikit-learn copy, \texttt{data/california\_housing.csv}): 20{,}640 block groups, 8 numeric predictors and the continuous target \texttt{MedHouseVal}, the median house value in units of 100{,}000~USD. There are no missing values and no duplicate rows. Findings:
+\begin{itemize}
+  \item \textbf{Target.} Mean 2.07, median 1.80, standard deviation 1.15, skewness 0.98 (right-skewed). 992 rows (4.8\,\%) sit exactly at the upper limit 5.0, so the target is \emph{censored}: the true value of those blocks is at least 500{,}000~USD but unknown.
+  \item \textbf{Outliers.} Several predictors have extreme values (Table~\ref{tab:q3feat}): \texttt{AveOccup} up to 1{,}243 people per household (99th percentile 5.4), \texttt{AveRooms} up to 141.9 (99th percentile 10.4), \texttt{Population} up to 35{,}682. \texttt{HouseAge} is capped at 52 for 1{,}273 rows (6.2\,\%).
+  \item \textbf{Correlated predictors.} \texttt{Latitude} and \texttt{Longitude} are strongly negatively correlated ($r=-0.93$, the state runs diagonally) and \texttt{AveRooms} and \texttt{AveBedrms} are strongly positively correlated ($r=0.85$). Their variance inflation factors are 7.0--9.3, against at most 2.5 for the other features. \texttt{MedInc} is by far the strongest single predictor ($r=0.69$).
+\end{itemize}
+\begin{table}[H]\centering\small
+\input{\tabdir/q3_features.tex}
+\caption{Predictor summary (all 20{,}640 rows). VIF = variance inflation factor.}\label{tab:q3feat}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_audit_overview.png}
+\caption{Target distribution (note the spike at the 5.0 cap), predictor correlations and the geographic structure of prices.}
+\end{figure}
+
+\emph{Partitions and preprocessing.} Rows are split 60/20/20 (12{,}384 / 4{,}128 / 4{,}128), stratified on target deciles, seed 463 (\texttt{data/splits\_reg.json}); the mean target is 2.069, 2.067 and 2.069 in the three parts. The test split is not read in this question. Linear and polynomial models use median imputation (a no-op here, kept so that the pipeline is safe), clipping of every predictor to its 1st--99th training percentile, and standardisation, all inside the pipeline. Trees and forests need no scaling and use only the imputer.
+\emph{Development note.} My first run did not clip. One extreme \texttt{AveOccup} row in a held-out fold made OLS cross-validation RMSE 1.19 (fold standard deviation 0.86) and pushed Ridge to the largest $\alpha$ in the grid, so the CV scores were dominated by a single row. I added the clipping step on the basis of these training-split cross-validation results; validation and test labels played no role in the decision.
+
+\paragraph{Models and tuning (Q3b, Q3d).}
+Dummy (mean), OLS, Ridge, Lasso, a decision-tree regressor and a random forest (100 trees) were fitted with the same protocol: 5-fold shuffled CV on the training split, selection metric RMSE. Grids: Ridge $\alpha\in 10^{[-3,3]}$ (13 values); Lasso $\alpha\in 10^{[-5,0]}$ (21 values); tree max depth $\{3,5,7,9,12,16\}\times$ min leaf $\{1,5,20\}$; forest max features $\{0.33,0.6,1.0\}\times$ min leaf $\{1,3,8\}$.
+
+\begin{table}[H]\centering\small
+\input{\tabdir/q3_val.tex}
+\caption{Regression results. RMSE and MAE are in units of 100{,}000~USD (0.505 $\approx$ 50{,}500~USD). CV RMSE is the 5-fold estimate on the training split; the other columns use the fitted model on the training or validation split.}\label{tab:q3val}
+\end{table}
+
+All metrics use the same units as the target. The dummy model has validation RMSE 1.150 and $R^2\approx0$. Linear models reach RMSE 0.657 ($R^2=0.674$, MAE about 48{,}100~USD) and the random forest 0.505 ($R^2=0.807$, MAE about 34{,}100~USD). The single tree (0.623) is better than the linear models on validation but far from the forest. OLS, Ridge and Lasso give the same numbers to three decimals: the CV-selected $\alpha$ is tiny (Ridge 1, Lasso $1.8\times10^{-5}$), so regularisation changes nothing at this sample size. The forest has a large train--validation gap (RMSE 0.189 against 0.505), which indicates variance, and its best \texttt{min\_samples\_leaf} (1) is at the edge of the grid, so I do not claim to have found a tuned optimum for it.
+
+\paragraph{Under- and overfitting (Q3c).}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_complexity_curves.png}
+\caption{From left: OLS with polynomial features of degree 1--4 (train/validation RMSE, log scale); decision-tree depth; empirical bias/variance decomposition of the tree on validation points over 60 bootstrap refits; learning curves of OLS and random forest (5-fold CV on the training split, dashed: training error).}\label{fig:q3curves}
+\end{figure}
+\begin{table}[H]\centering\small
+\input{\tabdir/q3_bias_variance.tex}
+\caption{Bootstrap decomposition of the validation MSE of a regression tree (60 resamples of the training split). ``Bias$^2$ + noise'' cannot be separated, because the irreducible noise is unknown.}\label{tab:q3bv}
+\end{table}
+\begin{itemize}
+  \item \textbf{Linear models underfit (high bias).} The OLS learning curve is flat: training and cross-validated RMSE are 0.655 and 0.660 from 990 rows up to 9{,}907 rows. More data cannot help; the model class is the limit. Adding polynomial terms lowers validation RMSE from 0.657 (degree 1) to 0.596, 0.574 and 0.561 (degrees 2--4) while training RMSE falls from 0.660 to 0.516, so the gap opens to 0.045 at degree 4 but validation error is still improving; up to degree 4 the model is still in the bias-dominated regime (higher degrees were not tried: degree 5 has 1{,}287 features). Before clipping, degree 4 had validation RMSE 2.31, because one extreme value raised to the fourth power dominated the fit.
+  \item \textbf{Deep trees overfit (high variance).} Training RMSE falls steadily to 0.052 at depth 20 while validation RMSE is lowest at depth 9 (0.643) and then rises to 0.723. In the bootstrap decomposition, depth 1 has a large bias$^2$ + noise term (0.907) and almost no variance (0.035); at depth 8 the two terms are 0.338 and 0.125 and the expected MSE is lowest (0.463); at depth 20 variance (0.318) exceeds the bias term (0.270) and the MSE is 0.588. This is the bias--variance trade-off: flexibility lowers bias but makes the fit depend on the particular training sample.
+  \item \textbf{The forest still benefits from data.} Its training RMSE only moves from 0.23 to 0.20 while CV RMSE falls from 0.623 (990 rows) to 0.522 (9{,}907 rows) and is still decreasing, so averaging reduces variance (the forest is much better than a single tree) but a gap remains and more data would help.
+\end{itemize}
+
+\paragraph{Ridge and Lasso: shrinkage, sparsity and correlated predictors (Q3d).}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_regularisation_paths.png}
+\caption{Coefficient paths of Ridge and Lasso on standardised predictors, and the CV curve for $\alpha$.}
+\end{figure}
+\begin{table}[H]\centering\small
+\input{\tabdir/q3_coefficients.tex}
+\caption{Coefficients on standardised predictors (training split). The 1-SE rule picks the largest Lasso $\alpha$ (0.018) whose CV RMSE is within one standard error of the best.}\label{tab:q3coef}
+\end{table}
+\emph{Shrinkage versus sparsity.} Ridge shrinks all coefficients smoothly toward zero and never sets one exactly to zero; Lasso follows a piecewise path and removes features one after another: \texttt{AveBedrms} and \texttt{Population} reach zero at $\alpha\approx0.045$, then \texttt{Longitude} (0.057), \texttt{AveRooms} (0.086), \texttt{Latitude} (0.146), \texttt{HouseAge} (0.20) and \texttt{AveOccup} (0.29), and \texttt{MedInc} survives until $\alpha\approx0.8$. The cross-validated optimum, however, lies in the nearly unregularised region: CV RMSE stays at 0.660 (within 0.001) for Lasso $\alpha\le0.005$ and within 0.002 for Ridge $\alpha\le100$ (0.692 at $\alpha=1000$), and it grows quickly for Lasso $\alpha>0.01$ (0.739 at $\alpha=0.056$). At the CV optimum all 8 coefficients are non-zero, and even the 1-SE Lasso ($\alpha=0.018$) keeps all 8, with a slightly worse validation RMSE (0.671 against 0.657). With 12{,}384 rows and 8 predictors, variance is not the problem, so there is nothing for regularisation to fix and sparsity brings no benefit.
+\emph{Correlated predictors.} The coefficients of the correlated pairs are large and have opposite or shared signs that are hard to interpret on their own: \texttt{AveRooms} ($-0.178$) and \texttt{AveBedrms} ($+0.181$) cancel each other, and \texttt{Latitude} ($-0.881$) and \texttt{Longitude} ($-0.805$) jointly describe position. Lasso at the 1-SE penalty shrinks these four together (for example \texttt{AveBedrms} 0.181 to 0.107, \texttt{Latitude} $-0.881$ to $-0.635$) instead of dropping one of each pair. Because Ridge penalises squared size, it spreads weight over correlated columns, whereas Lasso tends to pick one of them arbitrarily; I could not observe the arbitrary choice here, because Lasso zeroes the correlated columns only at penalties that already hurt accuracy.
+\emph{Does regularisation help with little data?} To see where it should matter, I repeated the comparison on random training subsets of 30, 100, 300 and 1{,}000 rows (30 repeats each, $\alpha$ tuned by 5-fold CV inside each subset, validation split for scoring; Table~\ref{tab:q3small}).
+\begin{table}[H]\centering\small
+\input{\tabdir/q3_small_sample.tex}
+\caption{OLS, CV-tuned Ridge and CV-tuned Lasso on small training subsets (30 repeats). ``Coef.\ std'' is the standard deviation across repeats of the coefficients of \texttt{AveRooms}, \texttt{AveBedrms}, \texttt{Latitude} and \texttt{Longitude}, averaged over the four.}\label{tab:q3small}
+\end{table}
+At 30 rows, shrinkage reduces the instability of the correlated coefficients (standard deviation 0.309 for OLS, 0.213 for Ridge and 0.252 for Lasso), and Lasso keeps on average 5.2 of 8 predictors; but prediction error does not improve (RMSE 0.811 for OLS, 0.851 for Ridge, 0.839 for Lasso), probably because choosing $\alpha$ by cross-validation on 30 rows (6 rows per fold) is itself noisy; I did not test this explanation. From 100 rows upward the three methods differ by at most 0.005 RMSE. So in this data set the benefit of regularisation is more stable coefficients for small samples, not better predictions.
+
+\paragraph{Predictions and large residuals (Q3e).}
+The model for residual analysis is the random forest, because it has the lowest CV RMSE on the training split (0.511; chosen without validation labels).
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{q3_pred_vs_actual_residuals.png}
+\caption{Predicted versus actual value (left) and residuals versus prediction (right) on the validation split, for OLS (top) and the random forest (bottom).}\label{fig:q3res}
+\end{figure}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q3_residuals.tex}
+\caption{The ten largest validation residuals of the random forest (residual = actual $-$ predicted, units of 100{,}000~USD; Age = \texttt{HouseAge}, Rooms = \texttt{AveRooms}, Occup. = \texttt{AveOccup}).}\label{tab:q3resid}
+\end{table}
+\begin{itemize}
+  \item \textbf{Censored target.} Nine of the ten largest residuals are at or near the cap (actual 4.75--5.00), with predictions of only 1.35--2.22. Capped blocks are 4.5\,\% of the validation rows but 26\,\% of the 230 residuals larger than two standard deviations (1.01), and the mean residual of capped blocks is $+0.82$. For these rows the real error is probably larger than shown, since the true value is above 5.0. Cases 1--5 have low median incomes (0.50--2.38) and southern-California coordinates (latitude 33.2--34.2), so the high values are not explained by the income variable; the predictors contain no information about property wealth (for example beachfront or student housing), which is a possible explanation I cannot confirm with these data.
+  \item \textbf{Over-prediction.} Case 7 (actual 0.88, predicted 3.81) is an old-housing block (\texttt{HouseAge} at the cap 52) at coordinates that lie in the San Francisco area (latitude 37.79, longitude $-122.42$); I did not check the neighbouring blocks, but the model presumably follows the high prices of the surrounding area and misses a cheap block. 72\,\% of all large residuals are under-predictions.
+  \item \textbf{Heteroscedasticity.} The median absolute residual grows with the predicted value: 0.123 (predictions up to 1), 0.189 (1--2), 0.309 (2--3), 0.409 (above 3); the Spearman correlation between absolute residual and prediction is 0.34. Errors scale with price, as expected for a skewed target; the OLS residual plot (top right of Figure~\ref{fig:q3res}) shows the same fan shape, and in both models the capped blocks appear as a horizontal band at actual 5.0 (left panels), which is the diagonal line residual $=5-$prediction (right panels).
+\end{itemize}
+\emph{Implications.} A log-transformed target would stabilise the error variance; a censored-regression (Tobit-type) loss or excluding capped blocks from evaluation would treat the cap honestly; and geographic features such as distance to the coast or the mean price of neighbouring blocks should help the over-prediction cases. None of these was tested. A caveat on all Q3 numbers: neighbouring block groups are spatially correlated, so a random split places neighbours in both training and validation data, which makes location-aware models (the forest) look better than they would on a new region.
 
 \section{Error analysis, robustness, uncertainty, and limitations}
 To be completed.

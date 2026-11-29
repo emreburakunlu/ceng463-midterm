@@ -1,0 +1,13 @@
+{
+  "model": "rf",
+  "n_val": 4128,
+  "resid_std": 0.5051250187411012,
+  "n_large_(>2sd)": 230,
+  "share_large_capped_actual5": 0.2608695652173913,
+  "share_all_capped": 0.04530038759689922,
+  "share_large_underpredicted": 0.717391304347826,
+  "resid_mean_when_actual_capped": 0.8241300443850307,
+  "resid_std_low_pred(<1.5)": 0.2905625667826522,
+  "resid_std_high_pred(>3)": 0.6746873617082243,
+  "median_abs_resid_by_pred_bin": "{Interval(0, 1, closed='right'): 0.123, Interval(1, 2, closed='right'): 0.189, Interval(2, 3, closed='right'): 0.309, Interval(3, 6, closed='right'): 0.409}"
+}

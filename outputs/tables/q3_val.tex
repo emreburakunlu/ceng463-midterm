@@ -1,0 +1,12 @@
+\begin{tabular}{p{2.6cm}p{4cm}rrrrr}
+\toprule
+\textbf{Model} & \textbf{Selected setting} & \textbf{CV RMSE} & \textbf{Train RMSE} & \textbf{Val MAE} & \textbf{Val RMSE} & \textbf{Val R$^2$} \\
+\midrule
+Dummy (mean) & - & - & 1.155 & 0.908 & 1.150 & -0.000 \\
+OLS & - & 0.660 & 0.660 & 0.481 & 0.657 & 0.674 \\
+Ridge & alpha=1 & 0.660 & 0.660 & 0.481 & 0.657 & 0.674 \\
+Lasso & alpha=1.8e-05 & 0.660 & 0.660 & 0.481 & 0.657 & 0.674 \\
+Decision tree & depth=16, min leaf=20 & 0.615 & 0.508 & 0.419 & 0.623 & 0.707 \\
+Random forest & max features=0.33, min leaf=1 & 0.511 & 0.189 & 0.341 & 0.505 & 0.807 \\
+\bottomrule
+\end{tabular}

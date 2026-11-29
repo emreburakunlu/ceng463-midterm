@@ -1,0 +1,18 @@
+\begin{tabular}{rlccc}
+\toprule
+\textbf{n train} & \textbf{Model} & \textbf{Val RMSE (mean +/- std)} & \textbf{Coef. std (correlated four)} & \textbf{Lasso non-zero} \\
+\midrule
+30 & OLS & 0.811 +/- 0.105 & 0.309 & 8 \\
+30 & Ridge & 0.851 +/- 0.121 & 0.213 & 8 \\
+30 & Lasso & 0.839 +/- 0.112 & 0.252 & 5.2 \\
+100 & OLS & 0.692 +/- 0.016 & 0.184 & 8 \\
+100 & Ridge & 0.697 +/- 0.022 & 0.176 & 8 \\
+100 & Lasso & 0.696 +/- 0.021 & 0.193 & 7.7 \\
+300 & OLS & 0.668 +/- 0.007 & 0.113 & 8 \\
+300 & Ridge & 0.670 +/- 0.008 & 0.113 & 8 \\
+300 & Lasso & 0.669 +/- 0.007 & 0.111 & 8.0 \\
+1000 & OLS & 0.660 +/- 0.004 & 0.048 & 8 \\
+1000 & Ridge & 0.661 +/- 0.004 & 0.048 & 8 \\
+1000 & Lasso & 0.661 +/- 0.004 & 0.049 & 8.0 \\
+\bottomrule
+\end{tabular}

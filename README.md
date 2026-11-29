@@ -9,15 +9,18 @@ pip install -r requirements.txt
 cd src
 python q1_data_prep.py          # Q1: audit, split (writes data/splits.json), leakage demo, figures, tables
 python q2_classification.py       # Q2: tuning, validation metrics, imbalance study, error analysis
+python q3_regression.py           # Q3: regression, curves, Ridge/Lasso, residuals (about 10 min)
+python q3_small_sample.py         # Q3 supplement: regularisation on small subsets
 python export_latex_tables.py   # CSV tables -> LaTeX snippets used by report/main.tex
 python make_notebooks.py        # builds the notebooks in notebooks/ from the scripts
 ```
-Data: `data/Telco-Customer-Churn.csv` (IBM sample dataset, https://github.com/IBM/telco-customer-churn-on-icp4d).
+Data: `data/Telco-Customer-Churn.csv` (IBM sample dataset, https://github.com/IBM/telco-customer-churn-on-icp4d) and `data/california_housing.csv` (scikit-learn `fetch_california_housing`).
 The frozen split lives in `data/splits.json` and is reused by Q2, Q4 and Q5. The test split is not read before the final evaluation.
 
 ## Layout
 - `src/common.py` data loading, fixed split, leakage-safe preprocessors
 - `src/q1_data_prep.py` Question 1
 - `src/classifiers.py` pipelines and grids; `src/q2_classification.py` Question 2
+- `src/regression.py` data, split and pipelines for Q3; `src/q3_regression.py`, `src/q3_small_sample.py` Question 3
 - `outputs/tables`, `outputs/figures` saved results
 - `report/main.tex` LaTeX report

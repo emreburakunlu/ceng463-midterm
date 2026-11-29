@@ -82,3 +82,41 @@ th = pd.read_csv(TABLES / "q2_threshold_val.csv")
 write("q2_threshold_val", ["Threshold", "Accuracy", "Macro-F1", "Churn recall", "Churn precision"],
       [[f"{r.threshold:.2f}", f"{r.accuracy:.3f}", f"{r.macro_f1:.3f}", f"{r.r_churn:.3f}", f"{r.p_churn:.3f}"] for r in th.itertuples()], "lcccc")
 print("q2 ok")
+
+# ---------------- Q3 ----------------
+import numpy as np
+from regression import FEATURES_R, load_reg
+aud = json.loads((TABLES / "q3_audit.json").read_text())
+reg = load_reg()
+write("q3_features", ["Feature", "Mean", "Max", "99th pct", "IQR outliers", "Corr. with target", "VIF"],
+      [[f, f"{reg[f].mean():.2f}", f"{reg[f].max():.1f}", f"{reg[f].quantile(.99):.1f}", aud["iqr_outliers"][f],
+        f"{aud['corr_with_target'][f]:+.2f}", f"{aud['vif'][f]:.1f}"] for f in FEATURES_R], "lrrrrrr")
+
+cvr = pd.read_csv(TABLES / "q3_cv_rmse.csv").set_index("model")["cv_rmse"].to_dict()
+bpr = json.loads((TABLES / "q3_best_params.json").read_text())
+vm = pd.read_csv(TABLES / "q3_val_metrics.csv")
+ptxt = {"Ridge": f"alpha={bpr['ridge']['alpha']:g}", "Lasso": f"alpha={bpr['lasso']['alpha']:.2g}",
+        "Decision tree": f"depth={bpr['tree']['max_depth']}, min leaf={bpr['tree']['min_samples_leaf']}",
+        "Random forest": f"max features={bpr['rf']['max_features']}, min leaf={bpr['rf']['min_samples_leaf']}"}
+write("q3_val", ["Model", "Selected setting", "CV RMSE", "Train RMSE", "Val MAE", "Val RMSE", "Val R$^2$"],
+      [[r.model, ptxt.get(r.model, "-"), "-" if r.model == "Dummy (mean)" else f"{cvr[r.model]:.3f}", f"{r.train_rmse:.3f}",
+        f"{r.val_mae:.3f}", f"{r.val_rmse:.3f}", f"{r.val_r2:.3f}"] for r in vm.itertuples()], "p{2.6cm}p{4cm}rrrrr")
+
+bvt = pd.read_csv(TABLES / "q3_bias_variance.csv")
+write("q3_bias_variance", ["Tree depth", "Bias$^2$ + noise", "Variance", "Expected MSE"],
+      [[int(r.depth), f"{r.bias2_plus_noise:.3f}", f"{r.variance:.3f}", f"{r.expected_mse:.3f}"] for r in bvt.itertuples()], "rrrr")
+
+ct = pd.read_csv(TABLES / "q3_coefficients.csv")
+write("q3_coefficients", ["Feature", "VIF", "OLS", "Ridge", "Lasso (CV best)", "Lasso (1-SE)"],
+      [[r.feature, f"{r.VIF:.1f}", f"{r.OLS:+.3f}", f"{r.Ridge:+.3f}", f"{r._5:+.3f}", f"{r._6:+.3f}"] for r in ct.rename(columns={"Lasso (CV best)": "_5", "Lasso (1-SE)": "_6"}).itertuples()], "lrrrrr")
+
+ss = pd.read_csv(TABLES / "q3_small_sample.csv")
+write("q3_small_sample", ["n train", "Model", "Val RMSE (mean +/- std)", "Coef. std (correlated four)", "Lasso non-zero"],
+      [[int(r.n_train), r.model, f"{r.val_rmse_mean:.3f} +/- {r.val_rmse_std:.3f}", f"{r.coef_std_correlated:.3f}",
+        f"{r.mean_nonzero:.1f}" if r.model == "Lasso" else "8"] for r in ss.itertuples()], "rlccc")
+
+tr = pd.read_csv(TABLES / "q3_top_residuals.csv")
+write("q3_residuals", ["#", "MedInc", "Age", "Rooms", "Occup.", "Lat.", "Long.", "Actual", "Pred.", "Resid."],
+      [[i + 1, f"{r.MedInc:.2f}", f"{r.HouseAge:.0f}", f"{r.AveRooms:.1f}", f"{r.AveOccup:.1f}", f"{r.Latitude:.2f}", f"{r.Longitude:.2f}",
+        f"{r.actual:.2f}", f"{r.pred:.2f}", f"{r.residual:+.2f}"] for i, r in enumerate(tr.itertuples())], "rrrrrrrrrr")
+print("q3 ok")
