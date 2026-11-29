@@ -1,0 +1,11 @@
+\begin{tabular}{llp{11cm}}
+\toprule
+\textbf{Criterion} & \textbf{Base weight} & \textbf{Winners as the weight goes from 0 to 1 (switch points)} \\
+\midrule
+performance & 0.40 & 0.27: Naive Bayes $\to$ AdaBoost; 0.57: AdaBoost $\to$ Logistic regression \\
+robustness & 0.20 & 0.19: Logistic regression $\to$ AdaBoost; 0.61: AdaBoost $\to$ Random forest; 0.67: Random forest $\to$ k-NN \\
+interpretability & 0.20 & 0.15: Gradient boosting $\to$ AdaBoost; 0.23: AdaBoost $\to$ Logistic regression; 0.54: Logistic regression $\to$ Decision tree \\
+cost & 0.10 & 0.12: AdaBoost $\to$ Logistic regression; 0.70: Logistic regression $\to$ Naive Bayes; 0.85: Naive Bayes $\to$ Decision tree \\
+simplicity & 0.10 & 1.00: AdaBoost $\to$ Logistic regression \\
+\bottomrule
+\end{tabular}

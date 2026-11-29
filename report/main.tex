@@ -148,15 +148,14 @@ Four failure modes that would invalidate results even when the code runs without
 \end{enumerate}
 
 \section{Methods and experimental design}
-Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2} and Question 3 in Section~\ref{sec:q3} and Question 4 in Section~\ref{sec:q4}. Question 5 to be completed.
+Question 1 is described in Section~2 and Question 2 in Section~\ref{sec:q2} and Question 3 in Section~\ref{sec:q3} and Question 4 in Section~\ref{sec:q4}. Question 5 (robustness, paired bootstrap, multi-criteria selection and the final test evaluation) is described in Sections~6 and~7.
 
 \section{Validation scheme, tuning grids, random seeds, and computing environment}
-Seed 463 for splits, cross-validation, noise generation and models. Cross-validation: stratified 5-fold (repeated 3 times for the Q1d demonstration).
+Seed 463 for splits, cross-validation, noise generation and models. Cross-validation: stratified 5-fold for tuning (Q2--Q4), repeated 3 times for the Q1d demonstration and for the Q5a comparison. Paired bootstrap: 5{,}000 resamples. Tuning grids are listed in Tables~\ref{tab:q2tuning} and~\ref{tab:q4tuning} and in the Q3 paragraph on models and tuning.
 Environment (from \texttt{outputs/tables/environment.json}): Python 3.13.7; numpy 2.5.5; pandas 3.1.1; scikit-learn 1.9.1; scipy 1.18.1; matplotlib 3.11.2; macOS on Apple Silicon (arm64).
-Tuning grids are listed per question when added.
 
 \section{Results and interpretation}
-Results for Question 1 are in Section~2. Question 5 is to be completed.
+Results for Question 1 are in Section~2; Question 5 is in Sections~6 and~7.
 
 \subsection{Question 2: classification algorithms and error analysis}\label{sec:q2}
 
@@ -414,10 +413,136 @@ Both measures put \texttt{Contract}, \texttt{tenure} and \texttt{InternetService
 Importances describe what the fitted model uses, not what causes churn, and they should not be read as causal. All tuning in this question used cross-validation on the training split; validation data served for curves, comparisons and importance only, and the test split was not used.
 
 \section{Error analysis, robustness, uncertainty, and limitations}
-To be completed.
+Error analysis of the classifiers is in Sections~\ref{sec:q2} (logistic regression) and~\ref{sec:q4} (importance), and of the regression models in Section~\ref{sec:q3}. This section covers Question~5a--c on the classification study: cross-validation of the finalised candidates, robustness to corrupted data, uncertainty in model differences, and limitations. Question 5d--e (selection and test evaluation) follows in Section~\ref{sec:final}.
+
+\subsection{Finalised candidates and cross-validation (Q5a)}
+Seven candidates carry the hyperparameters selected in Q2 or Q4 (Tables~\ref{tab:q2tuning} and~\ref{tab:q4tuning}): logistic regression, Naive Bayes and k-NN from Q2; decision tree, random forest, AdaBoost and gradient boosting from Q4. Linear/probabilistic models and ensembles are both present. All are evaluated with the same 5-fold stratified cross-validation repeated 3 times (15 scores per model) on the training split.
+\begin{table}[H]\centering\small
+\input{\tabdir/q5_cv.tex}
+\caption{Cross-validated scores of the seven candidates (mean $\pm$ standard deviation over 15 folds; same folds for all models).}\label{tab:q5cv}
+\end{table}
+Logistic regression has the highest mean Macro-F1 (0.741), followed by AdaBoost (0.737), gradient boosting (0.736), k-NN and random forest (0.732), the tree (0.716) and Naive Bayes (0.712). The standard deviation across folds (0.011--0.024) is larger than the gaps among the top five, and the best ensembles beat logistic regression in only 6 (AdaBoost) and 5 (gradient boosting) of the 15 folds. ROC-AUC is tied at 0.854 for logistic regression, AdaBoost and gradient boosting, and PR-AUC is slightly higher for the two boosting models (0.673--0.674 against 0.669). The fold scores of repeated cross-validation share training data, so the standard deviation describes how much a score moves across folds and is not a confidence interval for generalisation error.
+
+\subsection{Robustness under data corruption (Q5b)}
+\emph{Design.} The models were trained on clean training data and then scored on corrupted copies of the validation set. Two realistic scenarios were simulated, each at four severities plus the clean case:
+(i) \textbf{numeric noise}: Gaussian noise with standard deviation $s\times$ the training standard deviation ($s\in\{0.25,0.5,1,2\}$) added to \texttt{tenure}, \texttt{MonthlyCharges} and \texttt{TotalCharges} (values clipped at 0), as when billing fields are measured or exported imprecisely;
+(ii) \textbf{missing values}: every cell of the 19 feature columns is independently missing with probability 5, 10, 20 or 40\,\%, as after a data-pipeline failure. The imputers fitted on clean training data fill the gaps.
+For each severity I drew 10 independent corrupted copies; every model is scored on exactly the same copies of the same 1{,}401 customers, so differences between models are not caused by different perturbations.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_robustness_macro_f1.png}
+\caption{Validation Macro-F1 against corruption severity (mean over 10 draws, band = $\pm$ one standard deviation across draws). Left: numeric noise; right: missing values.}\label{fig:q5rob}
+\end{figure}
+\begin{table}[H]\centering\small
+\input{\tabdir/q5_robust_f1.tex}
+\caption{Validation Macro-F1 (mean of 10 draws) for selected severities.}
+\end{table}
+\begin{table}[H]\centering\small
+\input{\tabdir/q5_robust_auc.tex}
+\caption{Validation ROC-AUC (mean of 10 draws) for selected severities.}\label{tab:q5robauc}
+\end{table}
+\emph{Findings.}
+\begin{itemize}
+  \item Every model loses performance as severity grows, but at very different rates. \textbf{Under numeric noise logistic regression degrades most}: Macro-F1 falls from 0.739 to 0.618 at $s=1$ and 0.575 at $s=2$ (ROC-AUC 0.830 to 0.696 and 0.626). Naive Bayes is nearly unaffected (Macro-F1 0.695, 0.689, 0.681 at $s=0,1,2$; AUC 0.827 to 0.814). AdaBoost, k-NN and gradient boosting lose 0.03--0.04 at $s=1$ and 0.06--0.07 at $s=2$. A possible reason is that Naive Bayes sees the numerics only as three quantile bins and trees see them only through splits, while logistic regression weights the raw (scaled) values linearly; I did not test this explanation.
+  \item \textbf{With missing values} the order changes: at 20\,\% missing, k-NN (0.714) and AdaBoost (0.704) have the best Macro-F1, and the tree (0.635), Naive Bayes (0.647) and logistic regression (0.652) the worst; at 40\,\% the figures are 0.675 (k-NN), 0.662 (AdaBoost), 0.604 (logistic regression) and 0.575 (Naive Bayes). In terms of ROC-AUC, logistic regression is the worst model under both scenarios (0.745 at 20\,\% missing, 0.687 at 40\,\%) while Naive Bayes ranks customers best (0.817 and 0.801) even though its Macro-F1 collapses; its probabilities shift so that the fixed 0.5 threshold becomes a poor operating point. So Macro-F1 at a fixed threshold mixes ranking quality with calibration, and the two views of robustness differ.
+  \item Using the mean Macro-F1 over all corrupted settings relative to the clean Macro-F1 (``retention''), the models rank k-NN 0.963, random forest 0.961, Naive Bayes 0.959, AdaBoost and gradient boosting 0.952, tree 0.940 and logistic regression 0.888. Retention is relative, so it favours models whose clean score is already lower (Naive Bayes, the tree); the absolute Macro-F1 under corruption in the tables above must be read next to it.
+\end{itemize}
+
+\subsection{Uncertainty in model differences: paired bootstrap (Q5c)}
+\emph{Method.} The sampling unit is the customer. For the validation set (1{,}401 customers) and for the out-of-fold predictions on the training split (4{,}201 customers, 5-fold) I drew $B=5{,}000$ bootstrap resamples of the rows; the same resamples were used for all models, so differences are paired. The statistics are Macro-F1 at threshold 0.5 and ROC-AUC, computed on each resample, and the 95\,\% interval is the 2.5th and 97.5th percentile of the difference (B minus A). Models are fixed in this analysis: only the evaluation customers are resampled. Logistic regression (the linear reference) is compared with each other candidate, plus gradient boosting against AdaBoost and random forest.
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q5_bootstrap.tex}
+\caption{Paired bootstrap differences (B $-$ A) with 95\,\% percentile intervals, 5{,}000 resamples of customers.}\label{tab:q5boot}
+\end{table}
+\emph{What the intervals show.} For the three strongest competitors of logistic regression the intervals comfortably include zero: AdaBoost $+0.007$ [$-0.012$, $+0.025$] Macro-F1 on validation and $-0.000$ [$-0.011$, $+0.010$] out-of-fold; gradient boosting $-0.007$ [$-0.025$, $+0.011$] and $-0.001$ [$-0.012$, $+0.009$]; k-NN $-0.003$ [$-0.020$, $+0.015$] and $-0.001$ [$-0.010$, $+0.009$]. The same holds for ROC-AUC (AdaBoost $+0.002$ [$-0.005$, $+0.009$] validation, $+0.001$ [$-0.003$, $+0.005$] out-of-fold). Intervals that exclude zero are all in favour of logistic regression: Naive Bayes is worse in Macro-F1 by 0.044 on validation and 0.026 out-of-fold, random forest and the tree are worse on validation ($-0.036$ and $-0.049$) but not out-of-fold ($-0.006$ and $-0.011$, intervals including zero), and the out-of-fold ROC-AUC of k-NN, tree, random forest and Naive Bayes is lower than that of logistic regression. Between the two boosting methods, AdaBoost is nominally better on validation Macro-F1 (+0.013 [$-0.002$, $+0.029$]) with no difference in AUC.
+\emph{What they do not show.} An interval that contains zero means that the data cannot tell the models apart; it does not prove that they are equal. With 1{,}401 customers the validation intervals are about $\pm0.02$ wide in Macro-F1, so true differences of one or two points could not be detected at this sample size. The intervals reflect the sampling of evaluation customers only, not the variation from retraining on different data or from tuning, and they assume independent customers. I report 32 intervals (8 pairs, 2 metrics, 2 data sources) without multiplicity correction, so about 1--2 of them would exclude zero by chance even if all true differences were zero. Finally, the validation and out-of-fold results disagree for random forest and the tree, which shows how much a single split can mislead; the out-of-fold predictions have more customers but come from models whose hyperparameters were tuned on the same rows and are slightly optimistic.
+
+\subsection{Limitations and threats to validity}
+\begin{itemize}
+  \item \textbf{Data.} One classification dataset (an IBM sample data set whose generation process I did not verify) and one regression dataset (1990 census blocks, spatially autocorrelated, censored at the upper limit). Neither has a time stamp, so a time-ordered split was impossible and future customers may differ from the data. Results about which model family is best may not transfer.
+  \item \textbf{Split and sample size.} One stratified split was used for validation and test; with 1{,}401 customers the 95\,\% interval for test Macro-F1 is about $\pm0.027$. The 40 duplicate-feature rows removed in Q1 included 18 patterns with both labels, so dropping them was a judgement and may remove some genuine label noise.
+  \item \textbf{Tuning.} Grids were coarse; some selected values lie on the edge (AdaBoost learning rate and rounds, random-forest leaf size 1), and CV Macro-F1 differences among the top settings were far smaller than the fold noise, so the ``best'' settings are not sharply identified. Macro-F1 at threshold 0.5 depends on calibration (several boosting settings predict ``stay'' for everyone), and cost-based thresholds were not used because costs are unknown.
+  \item \textbf{Robustness study.} The corruptions are synthetic, independent and random. Real missing values are rarely missing completely at random, and noise is rarely Gaussian or independent across columns. Models were not trained on corrupted data, which could change their ranking.
+  \item \textbf{Selection criteria.} Interpretability and implementation effort are judgements; timing is measured once on one laptop; the normalisation to $[0,1]$ makes the scale of scores depend on which models are in the candidate set. Section~\ref{sec:final} shows that the selected model depends on these choices.
+  \item \textbf{Causal claims.} Importances and error patterns describe model behaviour, not causes of churn or of house prices.
+  \item \textbf{Regression.} Random splitting places neighbouring block groups on both sides of the split, and the capped target is treated as if it were exact.
+\end{itemize}
 
 \section{Final model-selection rationale and test-set evaluation}\label{sec:final}
-To be completed. The test split has not been used so far.
+
+\subsection{Multi-criteria selection (Q5d)}
+Five criteria are scored on the seven candidates; each is scaled to $[0,1]$ over the candidate set (1 = best), and the weighted sum is the selection score.
+\begin{itemize}
+  \item \textbf{Predictive performance} (weight 0.40): the mean of min--max normalised CV Macro-F1 and CV PR-AUC from Table~\ref{tab:q5cv}. It carries the largest weight because finding the customers who will leave is the purpose of the model; PR-AUC is added because Macro-F1 at one threshold is noisy.
+  \item \textbf{Robustness} (0.20): min--max normalised retention, i.e.\ the mean validation Macro-F1 over the eight corrupted settings divided by the clean Macro-F1. Customer tables in production have missing and noisy fields, so this matters, but the corruptions are synthetic, hence the moderate weight.
+  \item \textbf{Interpretability} (0.20): a 1--5 judgement (decision tree 5; logistic regression and Naive Bayes 4, because coefficients or per-feature log-odds can be read; AdaBoost of stumps 3; random forest, gradient boosting and k-NN 2). A retention team needs reasons for a prediction, which is why I weight it as high as robustness.
+  \item \textbf{Cost} (0.10): $1-$ the mean of the min--max normalised $\log_{10}$ training time and $\log_{10}$ inference time, measured on this laptop. At 7{,}000 rows every model trains in seconds, so cost gets a small weight.
+  \item \textbf{Implementation complexity} (0.10): $1-$ the min--max normalised count of tuned hyperparameters plus preprocessing steps (scaling, binning, encoding, imputation). This count-based proxy was fixed before the first run; it turned out to be coarse (see below).
+\end{itemize}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q5_criteria_raw.tex}
+\caption{Raw criteria. Retention is mean Macro-F1 under corruption divided by clean Macro-F1; complexity points = tuned hyperparameters + preprocessing steps.}
+\end{table}
+\begin{table}[H]\centering\small
+\input{\tabdir/q5_criteria_scores.tex}
+\caption{Normalised criterion scores and the weighted total (weights 0.40, 0.20, 0.20, 0.10, 0.10).}\label{tab:q5scores}
+\end{table}
+\textbf{Selection rule (frozen).} The model with the highest weighted total under these weights is selected. By this rule \textbf{AdaBoost} (0.715) is selected, ahead of logistic regression (0.704) and gradient boosting (0.694); random forest (0.591), Naive Bayes (0.573), k-NN (0.542) and the tree (0.461) follow. The margin over logistic regression is only 0.011.
+
+\paragraph{Weight sensitivity.} I varied the weights in three ways.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_weight_sensitivity.png}
+\caption{Weighted total score of each model as the weight of one criterion moves from 0 to 1 (the other weights keep their relative proportions); the dotted line marks the base weight.}\label{fig:q5sens}
+\end{figure}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q5_oat.tex}
+\caption{One-at-a-time weight sensitivity: the model with the highest total as one weight varies. A row lists the weights at which the winner changes; AdaBoost wins from the switch that names it until the next one (for cost and simplicity, from weight 0 until the first switch).}\label{tab:q5oat}
+\end{table}
+\begin{table}[H]\centering\small
+\input{\tabdir/q5_mc.tex}
+\caption{Share of 20{,}000 random weight vectors under which each model has the highest total. Column 1: weights drawn uniformly from the simplex; column 2: base weights multiplied by a random factor in $[0.5,1.5]$ and renormalised; column 3: as column 2, with the simplicity criterion scored from effort ratings.}\label{tab:q5mc}
+\end{table}
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q5_alt.tex}
+\caption{Winner and runner-up under alternative scorings (totals in brackets). A: the frozen rule; B: simplicity scored from effort ratings (logistic regression 5, Naive Bayes 4, tree 4, random forest 4, k-NN 3, AdaBoost 2, gradient boosting 2); C: equal weights; D: performance only; E: performance and robustness only.}\label{tab:q5alt}
+\end{table}
+The selection of AdaBoost is \emph{not} robust. In the one-at-a-time analysis (Table~\ref{tab:q5oat}) AdaBoost wins only inside narrow windows around the base weights, and each base weight is close to the edge of its window: robustness 0.20 against a lower switch point of 0.19, interpretability 0.20 against 0.23, cost 0.10 against 0.12. With weights perturbed by $\pm50\,\%$, AdaBoost (41.7\,\%) and logistic regression (41.0\,\%) win about equally often, gradient boosting 13.5\,\%. With random weights from the whole simplex, Naive Bayes wins most often (40.6\,\%), because it is cheap, simple, interpretable and robust but weak in predictive performance. Under alternative scorings, logistic regression wins when performance is the only criterion (D) and when implementation effort is rated by judgement (B, where it wins in 85\,\% of the perturbed weight settings), AdaBoost wins with performance and robustness only (E), and Naive Bayes wins with equal weights (C). The choice among logistic regression, AdaBoost and gradient boosting is therefore a matter of how the criteria are weighted, in line with the bootstrap result that their predictive performance is statistically indistinguishable.
+
+\emph{Development note.} Scoring B and the alternative scorings were added after the first run, because the count-based simplicity proxy gave 1.0 to six of the seven models and so hardly discriminated. They do not change the frozen rule. The timings used for the cost criterion are single measurements and also vary from run to run, which with a margin of 0.011 could alone change the winner.
+
+\subsection{Freezing and final test evaluation (Q5e)}
+Before reading any test label I froze the hyperparameters of all seven candidates, the weights, the selection rule, the decision threshold (0.5) and the refit rule in \texttt{outputs/frozen/selection.json}, and committed the file to the repository (commit \texttt{6ab3e9a}, ``Freeze Q5 model selection\dots''). The script \texttt{q5\_final_test.py} then refitted each candidate on the training and validation rows together (5{,}602 customers), predicted the test split (1{,}401 customers, 26.4\,\% churn) once, and computed all metrics; no model, setting or threshold was changed afterwards. The majority-class dummy is included for reference.
+
+\begin{table}[H]\centering\scriptsize
+\input{\tabdir/q5_test.tex}
+\caption{Final test results (threshold 0.5; 95\,\% bootstrap intervals from 5{,}000 resamples of the 1{,}401 test customers). P, R, F1 refer to the churn class.}\label{tab:q5test}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_test_confusion.png}
+\caption{Test confusion matrices of logistic regression, the selected AdaBoost, gradient boosting and random forest.}
+\end{figure}
+\begin{table}[H]\centering\small
+\input{\tabdir/q5_test_diff.tex}
+\caption{Paired bootstrap differences on the test split relative to the selected model, AdaBoost (difference = model $-$ AdaBoost).}\label{tab:q5testdiff}
+\end{table}
+
+\textbf{Selected model: AdaBoost (decision stumps, learning rate 1.0, 400 rounds).} On the test set it reaches accuracy 0.797, Macro-F1 0.721 [0.694, 0.748], ROC-AUC 0.841 [0.819, 0.863] and PR-AUC 0.649, with churn precision 0.644 and recall 0.519: it still misses 178 of the 370 churners, and raises 106 false alarms. The dummy reaches accuracy 0.736 and Macro-F1 0.424.
+\begin{itemize}
+  \item \textbf{No model is clearly best.} The test Macro-F1 values of the six better models lie between 0.712 and 0.727 (gradient boosting 0.727, logistic regression 0.725, k-NN 0.723, AdaBoost 0.721, tree 0.721, random forest 0.712) and their intervals overlap almost completely; Naive Bayes is lowest (0.698) because it flags too many customers. In ROC-AUC AdaBoost and gradient boosting are highest (0.841), followed by logistic regression (0.835). On the test set, the selected AdaBoost is not significantly different in Macro-F1 from any other model (all intervals in Table~\ref{tab:q5testdiff} include zero), and in ROC-AUC it is only reliably better than k-NN ($+0.014$ for AdaBoost, i.e.\ $-0.0135$ [$-0.023$, $-0.004$] for k-NN minus AdaBoost) and Naive Bayes; against logistic regression the interval is $-0.006$ [$-0.013$, $+0.000$] (logistic regression minus AdaBoost).
+  \item \textbf{The selection is not supported by a significant accuracy gain.} AdaBoost was selected by the weighted criteria, and in particular by robustness; the test evidence says only that it is as good as logistic regression and gradient boosting, and better than Naive Bayes and k-NN in ranking. If interpretability and implementation effort matter more, as in scoring B, logistic regression is the better choice with the same predictive performance.
+  \item \textbf{Validation estimates were slightly optimistic for the selected model.} AdaBoost's Macro-F1 fell from 0.745 (validation) to 0.721 (test), logistic regression's from 0.739 to 0.725 and gradient boosting's from 0.732 to 0.727, while ROC-AUC rose (0.832 to 0.841 for AdaBoost). The models on the test split were refitted on 33\,\% more data, so the two numbers are not from the same fit, and a difference of 0.02 is within the interval widths ($\pm0.027$); I do not interpret it further.
+  \item \textbf{Operating point.} At threshold 0.5 every model except Naive Bayes misses roughly half of the churners (recall 0.49--0.57). A retention campaign with cheap offers would want a lower threshold, which should be chosen from costs that this dataset does not contain.
+\end{itemize}
+
+\paragraph{Regression models (Q3).} The settings chosen by cross-validation in Q3 (committed in the repository before this evaluation, with the Q3 results) were refitted on training and validation rows and evaluated once on the regression test split (4{,}128 block groups).
+\begin{table}[H]\centering\small
+\input{\tabdir/q3_test.tex}
+\caption{Regression test results (units of 100{,}000~USD). The last column repeats the validation RMSE of the train-only fit from Table~\ref{tab:q3val}.}
+\end{table}
+The random forest, which had the lowest CV RMSE, has test RMSE 0.490 ($R^2=0.820$, MAE 0.324), close to its validation RMSE of 0.505; the linear models (0.652) and the tree (0.608) behave as on validation, and OLS, Ridge and Lasso remain identical. The conclusions of Q3 therefore carry over to the test split, with the caveat of spatial dependence between block groups noted above.
+
+\paragraph{Summary of limitations.} See Section~6.4 for the full list; the most important for the final claims are the small test sample (interval $\pm0.027$ in Macro-F1), the sensitivity of the selected model to the criteria weights, and the use of one dataset without a time dimension.
+
 
 \section{LLM Usage Disclosure}
 An AI coding assistant was used for writing and debugging code, setting up the environment and drafting parts of this report. All numbers in the tables and figures come from running the code in this repository; no result was typed in by hand. Prompts are summarised in the reproducibility appendix.

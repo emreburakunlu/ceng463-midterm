@@ -167,3 +167,56 @@ c2t = pd.read_csv(TABLES / "q4_case2_correlated.csv")
 write("q4_case2", ["Permuted column(s)", "Validation AUC drop (mean +/- std, 30 repeats)"],
       [[r["permuted columns"], f"{r.auc_drop:.4f} +/- {r['std']:.4f}"] for _, r in c2t.iterrows()], "p{7cm}c")
 print("q4 ok")
+
+# ---------------- Q5 ----------------
+N5 = {"logreg": "Logistic regression", "nb": "Naive Bayes", "knn": "k-NN", "tree": "Decision tree", "rf": "Random forest", "ada": "AdaBoost", "gb": "Gradient boosting"}
+c5 = pd.read_csv(TABLES / "q5_cv_candidates.csv")
+write("q5_cv", ["Model", "Macro-F1", "Accuracy", "ROC-AUC", "PR-AUC", "Folds better than LR (of 15)"],
+      [[r.model, f"{r.macro_f1_mean:.3f} +/- {r.macro_f1_std:.3f}", f"{r.accuracy_mean:.3f} +/- {r.accuracy_std:.3f}", f"{r.roc_auc_mean:.3f} +/- {r.roc_auc_std:.3f}",
+        f"{r.pr_auc_mean:.3f} +/- {r.pr_auc_std:.3f}", "-" if pd.isna(r.folds_better_than_logreg) else int(r.folds_better_than_logreg)] for r in c5.itertuples()], "lccccc")
+
+rb = pd.read_csv(TABLES / "q5_robustness.csv")
+def rob_table(metric, name):
+    cols = [("noise", 0.0), ("noise", 0.5), ("noise", 1.0), ("noise", 2.0), ("missing", 0.1), ("missing", 0.2), ("missing", 0.4)]
+    rows = []
+    for k, nm in N5.items():
+        d = rb[rb.model == k]
+        rows.append([nm] + [f"{d[(d.scenario == s) & (d.severity == v)][metric].iloc[0]:.3f}" for s, v in cols])
+    write(name, ["Model", "Clean", "Noise 0.5", "Noise 1", "Noise 2", "Missing 10\\%", "Missing 20\\%", "Missing 40\\%"], rows, "lccccccc")
+rob_table("macro_f1", "q5_robust_f1"); rob_table("roc_auc", "q5_robust_auc")
+
+bt = pd.read_csv(TABLES / "q5_paired_bootstrap.csv")
+rows = []
+for (a, b), g in bt.groupby(["model_A", "model_B"], sort=False):
+    v, o = g[g.data.str.startswith("validation")].iloc[0], g[g.data.str.startswith("out-of-fold")].iloc[0]
+    fmt = lambda r, k: f"{r['delta_' + k]:+.3f} [{r[k + '_lo']:+.3f}, {r[k + '_hi']:+.3f}]"
+    rows.append([f"{a} vs {b}", fmt(v, "macro_f1"), fmt(o, "macro_f1"), fmt(v, "auc"), fmt(o, "auc")])
+write("q5_bootstrap", ["Pair (A vs B), difference = B $-$ A", "$\\Delta$ Macro-F1, validation", "$\\Delta$ Macro-F1, out-of-fold", "$\\Delta$ ROC-AUC, validation", "$\\Delta$ ROC-AUC, out-of-fold"], rows, "p{3.9cm}cccc")
+
+raw5 = pd.read_csv(TABLES / "q5_criteria_raw.csv", index_col=0); sc5 = pd.read_csv(TABLES / "q5_criteria_scores.csv", index_col=0)
+write("q5_criteria_raw", ["Model", "CV Macro-F1", "CV PR-AUC", "Macro-F1 retention", "Interpretability (1--5)", "Train time (s)", "Inference (ms)", "Complexity points"],
+      [[N5[k], f"{r.cv_macro_f1:.3f}", f"{r.cv_pr_auc:.3f}", f"{r.retention:.3f}", int(r.interpretability), f"{r.train_s:.3f}", f"{r.infer_ms:.1f}", int(r.complexity_points)] for k, r in raw5.iterrows()], "lccccccc")
+order = sc5.sort_values("total", ascending=False)
+write("q5_criteria_scores", ["Model", "Performance", "Robustness", "Interpretability", "Cost", "Simplicity", "Weighted total"],
+      [[N5[k], f"{r.performance:.3f}", f"{r.robustness:.3f}", f"{r.interpretability:.3f}", f"{r.cost:.3f}", f"{r.simplicity:.3f}", f"{r.total:.3f}"] for k, r in order.iterrows()], "lcccccc")
+
+al = pd.read_csv(TABLES / "q5_alt_scorings.csv")
+write("q5_alt", ["Scoring", "First", "Second", "Third"], [[r.scenario, r.first, r.second, r.third] for r in al.itertuples()], "p{4.4cm}p{3.1cm}p{3.1cm}p{3.1cm}")
+oat = pd.read_csv(TABLES / "q5_sensitivity_oat.csv")
+write("q5_oat", ["Criterion", "Base weight", "Winners as the weight goes from 0 to 1 (switch points)"],
+      [[r.criterion, f"{r.base_weight:.2f}", r.switch_points if isinstance(r.switch_points, str) else "no switch"] for r in oat.itertuples()], "llp{11cm}")
+mc5 = pd.read_csv(TABLES / "q5_sensitivity_mc.csv"); mcb = pd.read_csv(TABLES / "q5_alt_mc_near_base.csv", index_col=0)
+write("q5_mc", ["Model", "Wins, random weights", "Wins, weights within $\\pm$50\\% of base", "Wins, same, effort ratings for simplicity"],
+      [[r.model, f"{r.win_share_random_weights:.1%}", f"{r.win_share_near_base_weights:.1%}", f"{mcb.loc[r.model].iloc[0]:.1%}"] for r in mc5.itertuples()], "lccc")
+
+t5 = pd.read_csv(TABLES / "q5_test_classification.csv")
+write("q5_test", ["Model", "Accuracy", "Macro-F1 [95\\% CI]", "Churn P", "Churn R", "Churn F1", "ROC-AUC [95\\% CI]", "PR-AUC"],
+      [[r.model, f"{r.accuracy:.3f}", f"{r.macro_f1:.3f} [{r.macro_f1_lo:.3f}, {r.macro_f1_hi:.3f}]", f"{r.p_churn:.3f}", f"{r.r_churn:.3f}", f"{r.f1_churn:.3f}",
+        f"{r.roc_auc:.3f} [{r.auc_lo:.3f}, {r.auc_hi:.3f}]", f"{r.pr_auc:.3f}"] for r in t5.itertuples()], "lccccccc")
+td = pd.read_csv(TABLES / "q5_test_paired_bootstrap.csv"); td = td[td.reference == "AdaBoost"]
+write("q5_test_diff", ["Model (vs AdaBoost)", "$\\Delta$ Macro-F1 [95\\% CI]", "$\\Delta$ ROC-AUC [95\\% CI]"],
+      [[r.model, f"{r.delta_macro_f1:+.3f} [{r.f1_lo:+.3f}, {r.f1_hi:+.3f}]", f"{r.delta_auc:+.3f} [{r.auc_lo:+.3f}, {r.auc_hi:+.3f}]"] for r in td.itertuples()], "lcc")
+q3t = pd.read_csv(TABLES / "q3_test_metrics.csv"); q3v = pd.read_csv(TABLES / "q3_val_metrics.csv").set_index("model")
+write("q3_test", ["Model", "Test MAE", "Test RMSE", "Test R$^2$", "Val RMSE (train-only fit)"],
+      [[r.model, f"{r.test_mae:.3f}", f"{r.test_rmse:.3f}", f"{r.test_r2:.3f}", f"{q3v.loc[r.model, 'val_rmse']:.3f}"] for r in q3t.itertuples()], "lcccc")
+print("q5 ok")

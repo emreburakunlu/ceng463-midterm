@@ -224,5 +224,10 @@ frozen = {
                             if k.startswith(("clf__", "pre__num__kbins")) and isinstance(v, (str, int, float, type(None), bool))} for n in CANDIDATES},
     "threshold": 0.5,
 }
-(FROZEN / "selection.json").write_text(json.dumps(frozen, indent=2, default=str))
+# The record used in the report is the committed outputs/frozen/selection.json; a re-run never overwrites it
+# (timings are re-measured and can shift the weighted totals slightly).
+target = FROZEN / "selection.json"
+if target.exists():
+    target = FROZEN / "selection_rerun.json"
+target.write_text(json.dumps(frozen, indent=2, default=str))
 print("frozen selection:", selected, {n: round(v, 3) for n, v in frozen["scores"].items()})

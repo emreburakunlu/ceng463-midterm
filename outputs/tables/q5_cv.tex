@@ -1,0 +1,13 @@
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Folds better than LR (of 15)} \\
+\midrule
+Logistic regression & 0.741 +/- 0.011 & 0.808 +/- 0.010 & 0.854 +/- 0.012 & 0.669 +/- 0.025 & - \\
+Naive Bayes & 0.712 +/- 0.014 & 0.739 +/- 0.014 & 0.830 +/- 0.012 & 0.627 +/- 0.026 & 0 \\
+k-NN & 0.732 +/- 0.015 & 0.793 +/- 0.012 & 0.840 +/- 0.013 & 0.622 +/- 0.024 & 3 \\
+Decision tree & 0.716 +/- 0.024 & 0.791 +/- 0.015 & 0.822 +/- 0.018 & 0.607 +/- 0.029 & 2 \\
+Random forest & 0.732 +/- 0.014 & 0.807 +/- 0.012 & 0.844 +/- 0.014 & 0.660 +/- 0.025 & 2 \\
+AdaBoost & 0.737 +/- 0.014 & 0.806 +/- 0.012 & 0.854 +/- 0.013 & 0.673 +/- 0.022 & 6 \\
+Gradient boosting & 0.736 +/- 0.014 & 0.808 +/- 0.011 & 0.854 +/- 0.013 & 0.673 +/- 0.022 & 5 \\
+\bottomrule
+\end{tabular}

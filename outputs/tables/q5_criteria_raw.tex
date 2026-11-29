@@ -1,0 +1,13 @@
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{CV Macro-F1} & \textbf{CV PR-AUC} & \textbf{Macro-F1 retention} & \textbf{Interpretability (1--5)} & \textbf{Train time (s)} & \textbf{Inference (ms)} & \textbf{Complexity points} \\
+\midrule
+Logistic regression & 0.741 & 0.669 & 0.888 & 4 & 0.053 & 6.5 & 5 \\
+Naive Bayes & 0.712 & 0.627 & 0.959 & 4 & 0.023 & 7.2 & 5 \\
+k-NN & 0.732 & 0.622 & 0.963 & 2 & 0.017 & 30.7 & 5 \\
+Decision tree & 0.716 & 0.607 & 0.940 & 5 & 0.029 & 6.0 & 6 \\
+Random forest & 0.732 & 0.660 & 0.961 & 2 & 1.321 & 38.4 & 5 \\
+AdaBoost & 0.737 & 0.673 & 0.952 & 3 & 0.983 & 36.3 & 5 \\
+Gradient boosting & 0.736 & 0.673 & 0.952 & 2 & 0.370 & 6.4 & 5 \\
+\bottomrule
+\end{tabular}
