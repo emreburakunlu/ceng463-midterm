@@ -1,0 +1,8 @@
+model,win_share_random_weights,win_share_near_base_weights
+Logistic regression,0.3106,0.4095
+Naive Bayes,0.4059,0.03835
+k-NN,0.0121,0.0
+Decision tree,0.08295,0.0
+Random forest,0.00615,0.0
+AdaBoost,0.07925,0.41715
+Gradient boosting,0.10305,0.135

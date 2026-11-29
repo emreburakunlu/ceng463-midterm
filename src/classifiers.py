@@ -28,7 +28,7 @@ def nb_preprocessor(n_bins: int = 5) -> ColumnTransformer:
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ])
     return ColumnTransformer(
-        [("num", num, NUMERIC), ("bin", "passthrough", BINARY_INT), ("cat", cat, CATEGORICAL)],
+        [("num", num, NUMERIC), ("bin", SimpleImputer(strategy="most_frequent"), BINARY_INT), ("cat", cat, CATEGORICAL)],
         verbose_feature_names_out=False,
     )
 
@@ -85,3 +85,21 @@ GRIDS_Q4 = {
     "gb": {"clf__n_estimators": [50, 100, 200, 400], "clf__learning_rate": [0.01, 0.03, 0.1, 0.3], "clf__max_depth": [1, 2, 3]},
 }
 DISPLAY.update({"tree": "Decision tree", "rf": "Random forest", "ada": "AdaBoost", "gb": "Gradient boosting"})
+
+
+# ---------------- Q5: frozen candidates ----------------
+import json as _json
+
+CANDIDATES = ["logreg", "nb", "knn", "tree", "rf", "ada", "gb"]
+
+
+def make_candidate(name: str, n_jobs: int = -1) -> Pipeline:
+    """A candidate pipeline with the hyperparameters selected in Q2 (logreg, nb, knn) or Q4 (tree, rf, ada, gb)."""
+    from common import TABLES
+    if name in ("logreg", "nb", "knn"):
+        params = _json.loads((TABLES / "q2_best_params.json").read_text())[name]
+        model = build(name)
+    else:
+        params = _json.loads((TABLES / "q4_best_params.json").read_text())[name]
+        model = build_tree_model(name, n_jobs=n_jobs)
+    return model.set_params(**params)

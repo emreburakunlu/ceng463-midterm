@@ -1,0 +1,6 @@
+criterion,base_weight,winner_at_base,winners_over_range,switch_points
+performance,0.4,ada,"Naive Bayes, AdaBoost, Logistic regression",0.27: Naive Bayes -> AdaBoost; 0.57: AdaBoost -> Logistic regression
+robustness,0.2,ada,"Logistic regression, AdaBoost, Random forest, k-NN",0.19: Logistic regression -> AdaBoost; 0.61: AdaBoost -> Random forest; 0.67: Random forest -> k-NN
+interpretability,0.2,ada,"Gradient boosting, AdaBoost, Logistic regression, Decision tree",0.15: Gradient boosting -> AdaBoost; 0.23: AdaBoost -> Logistic regression; 0.54: Logistic regression -> Decision tree
+cost,0.1,ada,"AdaBoost, Logistic regression, Naive Bayes, Decision tree",0.12: AdaBoost -> Logistic regression; 0.70: Logistic regression -> Naive Bayes; 0.85: Naive Bayes -> Decision tree
+simplicity,0.1,ada,"AdaBoost, Logistic regression",1.00: AdaBoost -> Logistic regression

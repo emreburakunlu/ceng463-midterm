@@ -105,7 +105,7 @@ def make_preprocessor(kind: str = "linear") -> ColumnTransformer:
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ])
     return ColumnTransformer(
-        [("num", num, NUMERIC), ("bin", "passthrough", BINARY_INT), ("cat", cat, CATEGORICAL)],
+        [("num", num, NUMERIC), ("bin", SimpleImputer(strategy="most_frequent"), BINARY_INT), ("cat", cat, CATEGORICAL)],
         verbose_feature_names_out=False,
     )
 

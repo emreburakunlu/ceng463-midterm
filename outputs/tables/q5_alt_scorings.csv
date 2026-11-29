@@ -1,0 +1,6 @@
+scenario,first,second,third,margin_first_second
+A. pre-specified (frozen) scoring,AdaBoost (0.715),Logistic regression (0.704),Gradient boosting (0.694),0.010547101826024363
+B. simplicity from effort ratings,Logistic regression (0.704),AdaBoost (0.615),Gradient boosting (0.594),0.08945289817397561
+C. equal weights (0.2 each),Naive Bayes (0.735),Logistic regression (0.696),Gradient boosting (0.676),0.03912708198733583
+D. performance only,Logistic regression (0.965),AdaBoost (0.936),Gradient boosting (0.903),0.028872168568943923
+E. performance + robustness only (0.6 / 0.4),AdaBoost (0.899),Gradient boosting (0.880),Random forest (0.833),0.01917269281735645

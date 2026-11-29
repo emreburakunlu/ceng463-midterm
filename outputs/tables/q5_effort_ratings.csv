@@ -1,0 +1,8 @@
+,effort_rating,reason
+Logistic regression,5,standard; CV score flat in C
+Naive Bayes,4,"needs discretisation, insensitive to smoothing"
+k-NN,3,"needs scaling, k matters, stores all data"
+Decision tree,4,"few steps, pruning needed"
+Random forest,4,"robust defaults, few sensitive settings"
+AdaBoost,2,"learning rate x rounds interplay, best setting at grid edge, threshold-sensitive probabilities"
+Gradient boosting,2,"learning rate x rounds x depth interplay, overfits without early stopping"

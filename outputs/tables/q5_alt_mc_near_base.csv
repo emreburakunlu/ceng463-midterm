@@ -1,0 +1,8 @@
+,0
+Logistic regression,0.852
+Naive Bayes,0.0431
+k-NN,0.0
+Decision tree,0.0237
+Random forest,0.00415
+AdaBoost,0.056
+Gradient boosting,0.02105
