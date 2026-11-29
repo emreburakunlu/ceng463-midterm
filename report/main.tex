@@ -3,11 +3,15 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{booktabs,longtable,graphicx,float,hyperref,caption}
+\usepackage{amsmath}
+\usepackage{adjustbox}
 \usepackage{microtype}
 \graphicspath{{../outputs/figures/}}
 \newcommand{\tabdir}{../outputs/tables}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
 \captionsetup{font=small}
+\sloppy
+\setlength{\emergencystretch}{3em}
 
 \title{CENG 463 Machine Learning\\Take-Home Midterm Report}
 \author{Emre Burak {\"U}nl{\"u} (310201035)}
@@ -64,14 +68,14 @@ The cleaned data is split 60/20/20 into training, validation and test sets, stra
 Indices are stored in \texttt{data/splits.json} and reused by every question.
 
 \begin{table}[H]\centering
-\input{\tabdir/q1_split_sizes.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q1_split_sizes.tex}}
 \caption{Frozen stratified split. Overall churn rate is 26.37\,\%; deviations are in percentage points.}
 \end{table}
 
 To quantify the difference between stratified and ordinary random splitting I repeated both procedures 1{,}000 times (different seeds, same 60/20/20 sizes) and measured the absolute difference between each partition's churn rate and the overall rate (Table~\ref{tab:dev}, Figure~\ref{fig:dev}). Two stress scenarios show where the choice matters: a 200-row subsample of the same data, and a 500-row sample with only 10 positives (2\,\%), built by subsampling.
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q1_split_deviation.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q1_split_deviation.tex}}
 \caption{Class-proportion deviation over 1{,}000 repeated splits (pp = percentage points).}\label{tab:dev}
 \end{table}
 
@@ -89,7 +93,7 @@ In the rare-class scenario, 11.4\,\% of random splits left the validation set wi
 All preprocessing lives in a scikit-learn \texttt{ColumnTransformer} that is always placed inside a \texttt{Pipeline}, so cross-validation refits it on each training fold only.
 \begin{itemize}
   \item \textbf{Numeric} (\texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges}): median imputation, then standardisation (\texttt{linear} variant). Imputing the 11 blank \texttt{TotalCharges} with the training median is a simplification; 0 would match the business logic (tenure $=0$), but only 9 training rows are affected.
-  \item \textbf{Binary} (\texttt{SeniorCitizen}): passed through.
+  \item \textbf{Binary} (\texttt{SeniorCitizen}): most-frequent imputation (a no-op on the training data, added so that the robustness study of Q5 can handle missing cells), otherwise passed through.
   \item \textbf{Categorical} (15 columns): most-frequent imputation and one-hot encoding with \texttt{handle\_unknown="ignore"}, so a level that never occurred in training becomes an all-zero block instead of an error. A check with an unseen payment method confirmed that transforming still returns the same 45 output columns.
   \item The \texttt{tree} variant skips scaling.
 \end{itemize}
@@ -118,7 +122,7 @@ Each experiment uses 5-fold cross-validation repeated 3 times on the \emph{train
 \end{itemize}
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q1_leakage_demo.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q1_leakage_demo.tex}}
 \caption{Leakage demonstration (mean $\pm$ std over 15 folds). On the real validation split, pipeline A (valid) scores Macro-F1 0.738 and ROC-AUC 0.830.}\label{tab:leak}
 \end{table}
 
@@ -169,7 +173,7 @@ All models use the Q1 dataset and frozen split (4{,}201 training and 1{,}401 val
 \end{itemize}
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q2_tuning.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_tuning.tex}}
 \caption{Selected configurations and 5-fold CV scores on the training split (mean $\pm$ std over folds).}\label{tab:q2tuning}
 \end{table}
 
@@ -177,11 +181,11 @@ The three real models are close in CV Macro-F1: logistic regression and k-NN tie
 
 \paragraph{Validation results (Q2c).}
 \begin{table}[H]\centering\small
-\input{\tabdir/q2_val.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_val.tex}}
 \caption{Validation metrics (1{,}401 rows, 369 churners; positive class = churn, threshold 0.5).}\label{tab:q2val}
 \end{table}
 \begin{table}[H]\centering\small
-\input{\tabdir/q2_perclass.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_perclass.tex}}
 \caption{Per-class precision (P), recall (R) and F1 on the validation split.}\label{tab:q2perclass}
 \end{table}
 \begin{figure}[H]\centering
@@ -199,7 +203,7 @@ The three real models are close in CV Macro-F1: logistic regression and k-NN tie
 Accuracy hides the main failure. Logistic regression (accuracy 0.805) misses 158 of 369 churners (recall 0.572), and k-NN misses 142; both look good in aggregate. Table~\ref{tab:q2interv} changes only the imbalance handling, with hyperparameters fixed at the tuned values. Oversampling duplicates training churners at random until both classes have 3{,}093 rows and never touches validation data; class weighting is available for logistic regression, and a uniform class prior plays the same role for Naive Bayes.
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q2_interv.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_interv.tex}}
 \caption{Effect of imbalance handling on the validation split (369 churners, 1{,}032 stayers).}\label{tab:q2interv}
 \end{table}
 
@@ -209,11 +213,11 @@ Both interventions behave as expected: for logistic regression, class weighting 
 On the validation split logistic regression makes 158 false negatives (missed churners) and 115 false positives (false alarms), 273 errors in total. Table~\ref{tab:q2errors} lists the 14 most confident errors (7 per type) and Table~\ref{tab:q2seg} summarises error rates by segment. Test labels were not used.
 
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q2_errors.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_errors.tex}}
 \caption{The 14 most confident validation errors of logistic regression (FN = missed churner, FP = false alarm). The complete list of 273 errors is saved in \texttt{outputs/tables/q2\_misclassified\_all.csv}.}\label{tab:q2errors}
 \end{table}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q2_segments.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_segments.tex}}
 \caption{Validation error rates by segment (logistic regression, threshold 0.5).}\label{tab:q2seg}
 \end{table}
 
@@ -223,7 +227,7 @@ On the validation split logistic regression makes 158 false negatives (missed ch
 \emph{Proposed improvements (not tested on held-out data).} (i) For Pattern 1, add features that carry the missing information, such as support calls, outages, price increases and contract-renewal dates; with the current columns no model should be expected to catch these customers. (ii) For Pattern 2, use the predicted probability as a risk score for ranking and retention offers rather than a hard label, and add contract $\times$ tenure $\times$ service interactions or a tree model, which Q4 tests. (iii) Choose the threshold from business costs; a small out-of-fold sweep suggests 0.40 (Table~\ref{tab:q2th}), but the gain is smaller than the CV noise, so I do not adopt it.
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q2_threshold_val.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q2_threshold_val.tex}}
 \caption{Logistic regression at the default threshold and at the out-of-fold optimum (0.40, chosen on training-split predictions only), evaluated on validation data.}\label{tab:q2th}
 \end{table}
 \begin{figure}[H]\centering
@@ -242,7 +246,7 @@ California Housing (1990 census, scikit-learn copy, \texttt{data/california\_hou
   \item \textbf{Correlated predictors.} \texttt{Latitude} and \texttt{Longitude} are strongly negatively correlated ($r=-0.93$, the state runs diagonally) and \texttt{AveRooms} and \texttt{AveBedrms} are strongly positively correlated ($r=0.85$). Their variance inflation factors are 7.0--9.3, against at most 2.5 for the other features. \texttt{MedInc} is by far the strongest single predictor ($r=0.69$).
 \end{itemize}
 \begin{table}[H]\centering\small
-\input{\tabdir/q3_features.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_features.tex}}
 \caption{Predictor summary (all 20{,}640 rows). VIF = variance inflation factor.}\label{tab:q3feat}
 \end{table}
 \begin{figure}[H]\centering
@@ -257,7 +261,7 @@ California Housing (1990 census, scikit-learn copy, \texttt{data/california\_hou
 Dummy (mean), OLS, Ridge, Lasso, a decision-tree regressor and a random forest (100 trees) were fitted with the same protocol: 5-fold shuffled CV on the training split, selection metric RMSE. Grids: Ridge $\alpha\in 10^{[-3,3]}$ (13 values); Lasso $\alpha\in 10^{[-5,0]}$ (21 values); tree max depth $\{3,5,7,9,12,16\}\times$ min leaf $\{1,5,20\}$; forest max features $\{0.33,0.6,1.0\}\times$ min leaf $\{1,3,8\}$.
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q3_val.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_val.tex}}
 \caption{Regression results. RMSE and MAE are in units of 100{,}000~USD (0.505 $\approx$ 50{,}500~USD). CV RMSE is the 5-fold estimate on the training split; the other columns use the fitted model on the training or validation split.}\label{tab:q3val}
 \end{table}
 
@@ -269,7 +273,7 @@ All metrics use the same units as the target. The dummy model has validation RMS
 \caption{From left: OLS with polynomial features of degree 1--4 (train/validation RMSE, log scale); decision-tree depth; empirical bias/variance decomposition of the tree on validation points over 60 bootstrap refits; learning curves of OLS and random forest (5-fold CV on the training split, dashed: training error).}\label{fig:q3curves}
 \end{figure}
 \begin{table}[H]\centering\small
-\input{\tabdir/q3_bias_variance.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_bias_variance.tex}}
 \caption{Bootstrap decomposition of the validation MSE of a regression tree (60 resamples of the training split). ``Bias$^2$ + noise'' cannot be separated, because the irreducible noise is unknown.}\label{tab:q3bv}
 \end{table}
 \begin{itemize}
@@ -284,14 +288,14 @@ All metrics use the same units as the target. The dummy model has validation RMS
 \caption{Coefficient paths of Ridge and Lasso on standardised predictors, and the CV curve for $\alpha$.}
 \end{figure}
 \begin{table}[H]\centering\small
-\input{\tabdir/q3_coefficients.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_coefficients.tex}}
 \caption{Coefficients on standardised predictors (training split). The 1-SE rule picks the largest Lasso $\alpha$ (0.018) whose CV RMSE is within one standard error of the best.}\label{tab:q3coef}
 \end{table}
 \emph{Shrinkage versus sparsity.} Ridge shrinks all coefficients smoothly toward zero and never sets one exactly to zero; Lasso follows a piecewise path and removes features one after another: \texttt{AveBedrms} and \texttt{Population} reach zero at $\alpha\approx0.045$, then \texttt{Longitude} (0.057), \texttt{AveRooms} (0.086), \texttt{Latitude} (0.146), \texttt{HouseAge} (0.20) and \texttt{AveOccup} (0.29), and \texttt{MedInc} survives until $\alpha\approx0.8$. The cross-validated optimum, however, lies in the nearly unregularised region: CV RMSE stays at 0.660 (within 0.001) for Lasso $\alpha\le0.005$ and within 0.002 for Ridge $\alpha\le100$ (0.692 at $\alpha=1000$), and it grows quickly for Lasso $\alpha>0.01$ (0.739 at $\alpha=0.056$). At the CV optimum all 8 coefficients are non-zero, and even the 1-SE Lasso ($\alpha=0.018$) keeps all 8, with a slightly worse validation RMSE (0.671 against 0.657). With 12{,}384 rows and 8 predictors, variance is not the problem, so there is nothing for regularisation to fix and sparsity brings no benefit.
 \emph{Correlated predictors.} The coefficients of the correlated pairs are large and have opposite or shared signs that are hard to interpret on their own: \texttt{AveRooms} ($-0.178$) and \texttt{AveBedrms} ($+0.181$) cancel each other, and \texttt{Latitude} ($-0.881$) and \texttt{Longitude} ($-0.805$) jointly describe position. Lasso at the 1-SE penalty shrinks these four together (for example \texttt{AveBedrms} 0.181 to 0.107, \texttt{Latitude} $-0.881$ to $-0.635$) instead of dropping one of each pair. Because Ridge penalises squared size, it spreads weight over correlated columns, whereas Lasso tends to pick one of them arbitrarily; I could not observe the arbitrary choice here, because Lasso zeroes the correlated columns only at penalties that already hurt accuracy.
 \emph{Does regularisation help with little data?} To see where it should matter, I repeated the comparison on random training subsets of 30, 100, 300 and 1{,}000 rows (30 repeats each, $\alpha$ tuned by 5-fold CV inside each subset, validation split for scoring; Table~\ref{tab:q3small}).
 \begin{table}[H]\centering\small
-\input{\tabdir/q3_small_sample.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_small_sample.tex}}
 \caption{OLS, CV-tuned Ridge and CV-tuned Lasso on small training subsets (30 repeats). ``Coef.\ std'' is the standard deviation across repeats of the coefficients of \texttt{AveRooms}, \texttt{AveBedrms}, \texttt{Latitude} and \texttt{Longitude}, averaged over the four.}\label{tab:q3small}
 \end{table}
 At 30 rows, shrinkage reduces the instability of the correlated coefficients (standard deviation 0.309 for OLS, 0.213 for Ridge and 0.252 for Lasso), and Lasso keeps on average 5.2 of 8 predictors; but prediction error does not improve (RMSE 0.811 for OLS, 0.851 for Ridge, 0.839 for Lasso), probably because choosing $\alpha$ by cross-validation on 30 rows (6 rows per fold) is itself noisy; I did not test this explanation. From 100 rows upward the three methods differ by at most 0.005 RMSE. So in this data set the benefit of regularisation is more stable coefficients for small samples, not better predictions.
@@ -303,7 +307,7 @@ The model for residual analysis is the random forest, because it has the lowest 
 \caption{Predicted versus actual value (left) and residuals versus prediction (right) on the validation split, for OLS (top) and the random forest (bottom).}\label{fig:q3res}
 \end{figure}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q3_residuals.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_residuals.tex}}
 \caption{The ten largest validation residuals of the random forest (residual = actual $-$ predicted, units of 100{,}000~USD; Age = \texttt{HouseAge}, Rooms = \texttt{AveRooms}, Occup. = \texttt{AveOccup}).}\label{tab:q3resid}
 \end{table}
 \begin{itemize}
@@ -319,14 +323,14 @@ The model for residual analysis is the random forest, because it has the lowest 
 The classification task, frozen split and protocol are those of Q1--Q2: 5-fold stratified CV on the training split with the same folds (seed 463), selection metric Macro-F1, decision threshold 0.5, validation split for reporting, test split untouched. The pipelines impute and one-hot encode but do not scale (trees are invariant to monotone transformations). As the reference I use logistic regression with the tuned values from Q2 ($C=100$, no class weights), the strongest non-tree model there.
 
 \begin{table}[H]\centering\small
-\input{\tabdir/q4_tuning.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_tuning.tex}}
 \caption{Grids searched (5-fold CV, Macro-F1) and selected settings. Random forest used 300 trees in the grid; the number of trees is studied separately below. AdaBoost's best setting is at the edge of the grid (learning rate 1.0 and 400 rounds), so it may not be a true optimum.}\label{tab:q4tuning}
 \end{table}
 
 \paragraph{Single tree (Q4b).}
 Table~\ref{tab:q4crit} compares the two split criteria; \texttt{log\_loss} in scikit-learn is the same as entropy. The best Gini and entropy trees differ by 0.003 in CV Macro-F1 (0.725 against 0.728, with fold standard deviations of 0.025 and 0.018), and the mean CV score over the whole grid is the same for both (0.699 and 0.698), so I see no evidence that either criterion is better on this data. The 0.04 gap in validation Macro-F1 (0.690 against 0.730) comes from different depth and leaf choices and a hard threshold, while the validation ROC-AUC is nearly identical (0.819 against 0.815).
 \begin{table}[H]\centering\small
-\input{\tabdir/q4_criterion.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_criterion.tex}}
 \caption{Best tree for each criterion (selected by CV on the training split).}\label{tab:q4crit}
 \end{table}
 For depth, leaf size and cost-complexity pruning, the best CV Macro-F1 is 0.728 at depth 6, minimum leaf 10 and $\alpha_{ccp}\le0.0005$; very shallow trees (depth 3) or heavy pruning ($\alpha_{ccp}=0.003$) drop to 0.675 and 0.703, and unrestricted growth or a leaf size of 50 drops to 0.712 and 0.717 (\texttt{outputs/tables/q4\_tree\_sensitivity.csv}). Macro-F1 at threshold 0.5 jumps when a leaf's majority class flips, so it is not smooth in these parameters.
@@ -336,7 +340,7 @@ For depth, leaf size and cost-complexity pruning, the best CV Macro-F1 is 0.728 
 \caption{A small tree (depth 3, entropy, minimum leaf 10) fitted on the training split. Orange = ``stay'', blue = ``churn''; \texttt{value} = [stay, churn] counts.}\label{fig:q4tree}
 \end{figure}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q4_leaves.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_leaves.tex}}
 \caption{All eight decision paths of the small tree with training and validation statistics.}\label{tab:q4leaves}
 \end{table}
 The small tree reaches validation Macro-F1 0.679, accuracy 0.792 and ROC-AUC 0.804, only 0.015 AUC below the tuned depth-6 tree (0.819), at a fraction of the complexity. Three paths show how it works:
@@ -353,7 +357,7 @@ The path of month-to-month fibre customers with longer tenure (701 customers, 41
 \caption{Random forest studies, one parameter at a time with the others at the tuned values (300 trees, max features 0.5, minimum leaf 5, unlimited depth). Training uses the training split, validation uses the validation split.}\label{fig:q4rf}
 \end{figure}
 \begin{table}[H]\centering\small
-\input{\tabdir/q4_rf_maxfeat.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_rf_maxfeat.tex}}
 \caption{Effect of the number of features tried per split (45 features after one-hot encoding). ``Mean tree correlation'' is the mean pairwise Pearson correlation of the 300 trees' predicted churn probabilities on the validation rows.}\label{tab:q4maxfeat}
 \end{table}
 \begin{itemize}
@@ -381,14 +385,14 @@ The path of month-to-month fibre customers with longer tenure (701 customers, 41
 
 \paragraph{Comparison (Q4e).}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q4_comparison.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_comparison.tex}}
 \caption{Tuned models on the validation split. Training time: median of 3 fits on the training split (random forest single-threaded), inference time: median of 5 predictions of 1{,}401 validation rows, on the author's laptop (Apple Silicon); times vary from run to run. Churn P/R = precision and recall of the churn class.}\label{tab:q4comp}
 \end{table}
 All five models are within 0.010 in CV Macro-F1 (0.728 to 0.738) and the fold standard deviations are 0.007--0.018, so no model is clearly better. On the validation split AdaBoost has the highest Macro-F1 (0.745) and accuracy (0.810), gradient boosting the highest ROC-AUC (0.835) and PR-AUC (0.647), and logistic regression remains competitive (Macro-F1 0.739) at a fraction of the cost. Random forest and the single tree are the weakest in Macro-F1 at the 0.5 threshold, although the forest's AUC (0.827) equals that of logistic regression. Cost differs by orders of magnitude: logistic regression, tree and gradient boosting need 0.02--0.4\,s to train and 4--6\,ms to predict, whereas the forest and AdaBoost (400 rounds) need about 1--1.3\,s and 36--41\,ms. The single tree is the most interpretable model, with a validation AUC 0.016 below the best model.
 
 \emph{Feature importance.} Table~\ref{tab:q4imp} and Figure~\ref{fig:q4imp} compare built-in impurity importance (summed over the one-hot columns of each original feature, computed on training data) with permutation importance on held-out validation data (drop in ROC-AUC when an original column is shuffled, 20 repeats).
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q4_importance.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_importance.tex}}
 \caption{Importance of the eight most important original features (sorted by random-forest permutation importance). Built-in importances sum to 1; permutation importances are AUC drops.}\label{tab:q4imp}
 \end{table}
 \begin{figure}[H]\centering
@@ -403,11 +407,11 @@ Both measures put \texttt{Contract}, \texttt{tenure} and \texttt{InternetService
   \item \textbf{Correlated features share credit and are individually understated.} \texttt{tenure}, \texttt{MonthlyCharges} and \texttt{TotalCharges} are linked ($\texttt{TotalCharges}\approx\texttt{tenure}\times\texttt{MonthlyCharges}$, Q1). Permuting one of them leaves the model able to rebuild the information from the others, so the individual drops are small (Table~\ref{tab:q4case2}: 0.028, 0.009 and 0.006, together 0.043), while permuting the three jointly costs 0.062, 44\,\% more than the sum, and more than \texttt{Contract} (0.052). Looking at any single one of these rows would suggest that billing information matters little.
 \end{enumerate}
 \begin{table}[H]\centering\small
-\input{\tabdir/q4_case1.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_case1.tex}}
 \caption{Case 1: random noise columns added to the training and validation data of the random forest.}\label{tab:q4case1}
 \end{table}
 \begin{table}[H]\centering\small
-\input{\tabdir/q4_case2.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q4_case2.tex}}
 \caption{Case 2: validation AUC drop (baseline AUC 0.827) of the random forest when columns are permuted separately or together.}\label{tab:q4case2}
 \end{table}
 Importances describe what the fitted model uses, not what causes churn, and they should not be read as causal. All tuning in this question used cross-validation on the training split; validation data served for curves, comparisons and importance only, and the test split was not used.
@@ -418,7 +422,7 @@ Error analysis of the classifiers is in Sections~\ref{sec:q2} (logistic regressi
 \subsection{Finalised candidates and cross-validation (Q5a)}
 Seven candidates carry the hyperparameters selected in Q2 or Q4 (Tables~\ref{tab:q2tuning} and~\ref{tab:q4tuning}): logistic regression, Naive Bayes and k-NN from Q2; decision tree, random forest, AdaBoost and gradient boosting from Q4. Linear/probabilistic models and ensembles are both present. All are evaluated with the same 5-fold stratified cross-validation repeated 3 times (15 scores per model) on the training split.
 \begin{table}[H]\centering\small
-\input{\tabdir/q5_cv.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_cv.tex}}
 \caption{Cross-validated scores of the seven candidates (mean $\pm$ standard deviation over 15 folds; same folds for all models).}\label{tab:q5cv}
 \end{table}
 Logistic regression has the highest mean Macro-F1 (0.741), followed by AdaBoost (0.737), gradient boosting (0.736), k-NN and random forest (0.732), the tree (0.716) and Naive Bayes (0.712). The standard deviation across folds (0.011--0.024) is larger than the gaps among the top five, and the best ensembles beat logistic regression in only 6 (AdaBoost) and 5 (gradient boosting) of the 15 folds. ROC-AUC is tied at 0.854 for logistic regression, AdaBoost and gradient boosting, and PR-AUC is slightly higher for the two boosting models (0.673--0.674 against 0.669). The fold scores of repeated cross-validation share training data, so the standard deviation describes how much a score moves across folds and is not a confidence interval for generalisation error.
@@ -434,11 +438,11 @@ For each severity I drew 10 independent corrupted copies; every model is scored 
 \caption{Validation Macro-F1 against corruption severity (mean over 10 draws, band = $\pm$ one standard deviation across draws). Left: numeric noise; right: missing values.}\label{fig:q5rob}
 \end{figure}
 \begin{table}[H]\centering\small
-\input{\tabdir/q5_robust_f1.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_robust_f1.tex}}
 \caption{Validation Macro-F1 (mean of 10 draws) for selected severities.}
 \end{table}
 \begin{table}[H]\centering\small
-\input{\tabdir/q5_robust_auc.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_robust_auc.tex}}
 \caption{Validation ROC-AUC (mean of 10 draws) for selected severities.}\label{tab:q5robauc}
 \end{table}
 \emph{Findings.}
@@ -451,7 +455,7 @@ For each severity I drew 10 independent corrupted copies; every model is scored 
 \subsection{Uncertainty in model differences: paired bootstrap (Q5c)}
 \emph{Method.} The sampling unit is the customer. For the validation set (1{,}401 customers) and for the out-of-fold predictions on the training split (4{,}201 customers, 5-fold) I drew $B=5{,}000$ bootstrap resamples of the rows; the same resamples were used for all models, so differences are paired. The statistics are Macro-F1 at threshold 0.5 and ROC-AUC, computed on each resample, and the 95\,\% interval is the 2.5th and 97.5th percentile of the difference (B minus A). Models are fixed in this analysis: only the evaluation customers are resampled. Logistic regression (the linear reference) is compared with each other candidate, plus gradient boosting against AdaBoost and random forest.
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q5_bootstrap.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_bootstrap.tex}}
 \caption{Paired bootstrap differences (B $-$ A) with 95\,\% percentile intervals, 5{,}000 resamples of customers.}\label{tab:q5boot}
 \end{table}
 \emph{What the intervals show.} For the three strongest competitors of logistic regression the intervals comfortably include zero: AdaBoost $+0.007$ [$-0.012$, $+0.025$] Macro-F1 on validation and $-0.000$ [$-0.011$, $+0.010$] out-of-fold; gradient boosting $-0.007$ [$-0.025$, $+0.011$] and $-0.001$ [$-0.012$, $+0.009$]; k-NN $-0.003$ [$-0.020$, $+0.015$] and $-0.001$ [$-0.010$, $+0.009$]. The same holds for ROC-AUC (AdaBoost $+0.002$ [$-0.005$, $+0.009$] validation, $+0.001$ [$-0.003$, $+0.005$] out-of-fold). Intervals that exclude zero are all in favour of logistic regression: Naive Bayes is worse in Macro-F1 by 0.044 on validation and 0.026 out-of-fold, random forest and the tree are worse on validation ($-0.036$ and $-0.049$) but not out-of-fold ($-0.006$ and $-0.011$, intervals including zero), and the out-of-fold ROC-AUC of k-NN, tree, random forest and Naive Bayes is lower than that of logistic regression. Between the two boosting methods, AdaBoost is nominally better on validation Macro-F1 (+0.013 [$-0.002$, $+0.029$]) with no difference in AUC.
@@ -480,11 +484,11 @@ Five criteria are scored on the seven candidates; each is scaled to $[0,1]$ over
   \item \textbf{Implementation complexity} (0.10): $1-$ the min--max normalised count of tuned hyperparameters plus preprocessing steps (scaling, binning, encoding, imputation). This count-based proxy was fixed before the first run; it turned out to be coarse (see below).
 \end{itemize}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q5_criteria_raw.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_criteria_raw.tex}}
 \caption{Raw criteria. Retention is mean Macro-F1 under corruption divided by clean Macro-F1; complexity points = tuned hyperparameters + preprocessing steps.}
 \end{table}
 \begin{table}[H]\centering\small
-\input{\tabdir/q5_criteria_scores.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_criteria_scores.tex}}
 \caption{Normalised criterion scores and the weighted total (weights 0.40, 0.20, 0.20, 0.10, 0.10).}\label{tab:q5scores}
 \end{table}
 \textbf{Selection rule (frozen).} The model with the highest weighted total under these weights is selected. By this rule \textbf{AdaBoost} (0.715) is selected, ahead of logistic regression (0.704) and gradient boosting (0.694); random forest (0.591), Naive Bayes (0.573), k-NN (0.542) and the tree (0.461) follow. The margin over logistic regression is only 0.011.
@@ -495,15 +499,15 @@ Five criteria are scored on the seven candidates; each is scaled to $[0,1]$ over
 \caption{Weighted total score of each model as the weight of one criterion moves from 0 to 1 (the other weights keep their relative proportions); the dotted line marks the base weight.}\label{fig:q5sens}
 \end{figure}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q5_oat.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_oat.tex}}
 \caption{One-at-a-time weight sensitivity: the model with the highest total as one weight varies. A row lists the weights at which the winner changes; AdaBoost wins from the switch that names it until the next one (for cost and simplicity, from weight 0 until the first switch).}\label{tab:q5oat}
 \end{table}
 \begin{table}[H]\centering\small
-\input{\tabdir/q5_mc.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_mc.tex}}
 \caption{Share of 20{,}000 random weight vectors under which each model has the highest total. Column 1: weights drawn uniformly from the simplex; column 2: base weights multiplied by a random factor in $[0.5,1.5]$ and renormalised; column 3: as column 2, with the simplicity criterion scored from effort ratings.}\label{tab:q5mc}
 \end{table}
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q5_alt.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_alt.tex}}
 \caption{Winner and runner-up under alternative scorings (totals in brackets). A: the frozen rule; B: simplicity scored from effort ratings (logistic regression 5, Naive Bayes 4, tree 4, random forest 4, k-NN 3, AdaBoost 2, gradient boosting 2); C: equal weights; D: performance only; E: performance and robustness only.}\label{tab:q5alt}
 \end{table}
 The selection of AdaBoost is \emph{not} robust. In the one-at-a-time analysis (Table~\ref{tab:q5oat}) AdaBoost wins only inside narrow windows around the base weights, and each base weight is close to the edge of its window: robustness 0.20 against a lower switch point of 0.19, interpretability 0.20 against 0.23, cost 0.10 against 0.12. With weights perturbed by $\pm50\,\%$, AdaBoost (41.7\,\%) and logistic regression (41.0\,\%) win about equally often, gradient boosting 13.5\,\%. With random weights from the whole simplex, Naive Bayes wins most often (40.6\,\%), because it is cheap, simple, interpretable and robust but weak in predictive performance. Under alternative scorings, logistic regression wins when performance is the only criterion (D) and when implementation effort is rated by judgement (B, where it wins in 85\,\% of the perturbed weight settings), AdaBoost wins with performance and robustness only (E), and Naive Bayes wins with equal weights (C). The choice among logistic regression, AdaBoost and gradient boosting is therefore a matter of how the criteria are weighted, in line with the bootstrap result that their predictive performance is statistically indistinguishable.
@@ -511,10 +515,10 @@ The selection of AdaBoost is \emph{not} robust. In the one-at-a-time analysis (T
 \emph{Development note.} Scoring B and the alternative scorings were added after the first run, because the count-based simplicity proxy gave 1.0 to six of the seven models and so hardly discriminated. They do not change the frozen rule. The timings used for the cost criterion are single measurements and also vary from run to run, which with a margin of 0.011 could alone change the winner.
 
 \subsection{Freezing and final test evaluation (Q5e)}
-Before reading any test label I froze the hyperparameters of all seven candidates, the weights, the selection rule, the decision threshold (0.5) and the refit rule in \texttt{outputs/frozen/selection.json}, and committed the file to the repository (commit \texttt{6ab3e9a}, ``Freeze Q5 model selection\dots''). The script \texttt{q5\_final_test.py} then refitted each candidate on the training and validation rows together (5{,}602 customers), predicted the test split (1{,}401 customers, 26.4\,\% churn) once, and computed all metrics; no model, setting or threshold was changed afterwards. The majority-class dummy is included for reference.
+Before reading any test label I froze the hyperparameters of all seven candidates, the weights, the selection rule, the decision threshold (0.5) and the refit rule in \texttt{outputs/frozen/selection.json}, and committed the file to the repository (commit \texttt{6ab3e9a}, ``Freeze Q5 model selection\dots''). The script \texttt{q5\_final\_test.py} then refitted each candidate on the training and validation rows together (5{,}602 customers), predicted the test split (1{,}401 customers, 26.4\,\% churn) once, and computed all metrics; no model, setting or threshold was changed afterwards. The majority-class dummy is included for reference.
 
 \begin{table}[H]\centering\scriptsize
-\input{\tabdir/q5_test.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_test.tex}}
 \caption{Final test results (threshold 0.5; 95\,\% bootstrap intervals from 5{,}000 resamples of the 1{,}401 test customers). P, R, F1 refer to the churn class.}\label{tab:q5test}
 \end{table}
 \begin{figure}[H]\centering
@@ -522,7 +526,7 @@ Before reading any test label I froze the hyperparameters of all seven candidate
 \caption{Test confusion matrices of logistic regression, the selected AdaBoost, gradient boosting and random forest.}
 \end{figure}
 \begin{table}[H]\centering\small
-\input{\tabdir/q5_test_diff.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q5_test_diff.tex}}
 \caption{Paired bootstrap differences on the test split relative to the selected model, AdaBoost (difference = model $-$ AdaBoost).}\label{tab:q5testdiff}
 \end{table}
 
@@ -536,7 +540,7 @@ Before reading any test label I froze the hyperparameters of all seven candidate
 
 \paragraph{Regression models (Q3).} The settings chosen by cross-validation in Q3 (committed in the repository before this evaluation, with the Q3 results) were refitted on training and validation rows and evaluated once on the regression test split (4{,}128 block groups).
 \begin{table}[H]\centering\small
-\input{\tabdir/q3_test.tex}
+\adjustbox{max width=\linewidth}{\input{\tabdir/q3_test.tex}}
 \caption{Regression test results (units of 100{,}000~USD). The last column repeats the validation RMSE of the train-only fit from Table~\ref{tab:q3val}.}
 \end{table}
 The random forest, which had the lowest CV RMSE, has test RMSE 0.490 ($R^2=0.820$, MAE 0.324), close to its validation RMSE of 0.505; the linear models (0.652) and the tree (0.608) behave as on validation, and OLS, Ridge and Lasso remain identical. The conclusions of Q3 therefore carry over to the test split, with the caveat of spatial dependence between block groups noted above.

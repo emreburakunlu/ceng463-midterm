@@ -67,7 +67,7 @@ write("q2_interv", ["Model", "Condition", "Acc.", "Macro-F1", "Churn recall", "C
        for r in iv.itertuples()], "p{2.6cm}p{4.2cm}ccccrr")
 
 m = pd.read_csv(TABLES / "q2_misclassified_top.csv")
-write("q2_errors", ["#", "Error", "p(churn)", "Tenure", "Contract", "Internet", "Payment", "Monthly"],
+write("q2_errors", ["\\#", "Error", "p(churn)", "Tenure", "Contract", "Internet", "Payment", "Monthly"],
       [[i + 1, r.error.split(" ")[0], f"{r.p_churn:.2f}", r.tenure, r.Contract, r.InternetService,
         r.PaymentMethod.replace(" (automatic)", " (auto)"), f"{r.MonthlyCharges:.0f}"] for i, r in enumerate(m.itertuples())],
       "rlcrllll")
@@ -116,7 +116,7 @@ write("q3_small_sample", ["n train", "Model", "Val RMSE (mean +/- std)", "Coef. 
         f"{r.mean_nonzero:.1f}" if r.model == "Lasso" else "8"] for r in ss.itertuples()], "rlccc")
 
 tr = pd.read_csv(TABLES / "q3_top_residuals.csv")
-write("q3_residuals", ["#", "MedInc", "Age", "Rooms", "Occup.", "Lat.", "Long.", "Actual", "Pred.", "Resid."],
+write("q3_residuals", ["\\#", "MedInc", "Age", "Rooms", "Occup.", "Lat.", "Long.", "Actual", "Pred.", "Resid."],
       [[i + 1, f"{r.MedInc:.2f}", f"{r.HouseAge:.0f}", f"{r.AveRooms:.1f}", f"{r.AveOccup:.1f}", f"{r.Latitude:.2f}", f"{r.Longitude:.2f}",
         f"{r.actual:.2f}", f"{r.pred:.2f}", f"{r.residual:+.2f}"] for i, r in enumerate(tr.itertuples())], "rrrrrrrrrr")
 print("q3 ok")
