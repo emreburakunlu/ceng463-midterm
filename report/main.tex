@@ -549,7 +549,29 @@ The random forest, which had the lowest CV RMSE, has test RMSE 0.490 ($R^2=0.820
 
 
 \section{LLM Usage Disclosure}
-An AI coding assistant was used for writing and debugging code, setting up the environment and drafting parts of this report. All numbers in the tables and figures come from running the code in this repository; no result was typed in by hand. Prompts are summarised in the reproducibility appendix.
+\textbf{Tool.} Claude (Anthropic), used as a coding assistant in a desktop session.
+
+\textbf{What the assistant was used for.}
+\begin{itemize}
+  \item Writing and debugging the Python code in \texttt{src/} and the notebooks.
+  \item Setting up the environment (virtual environment, packages, a LaTeX installation) and fixing LaTeX compilation errors.
+  \item Creating the GitHub repository linked in this report.
+  \item Background tasks: running the scripts, building the notebooks and the submission ZIP.
+  \item Writing report text: structure, tables, figure captions and the descriptive paragraphs, which i read, reviewed and edited.
+\end{itemize}
+
+\textbf{What the assistant did not do.} It did not estimate, fill in or change any result. All numbers in the tables and figures were produced by running the code in this repository, and no result was typed in by hand. The paragraphs describe the outputs as produced, including results that did not support the expected explanation, which the report states as such.
+
+\textbf{Decisions made by the author.} The assistant proposed candidate datasets; I chose the IBM Telco Customer Churn data (Questions 1, 2, 4 and 5) and California Housing (Question 3). I decided the file layout and the final submission.
+
+\paragraph{Prompts.} The prompts I gave, in order:
+\begin{enumerate}
+  \item Explain what each question of the take-home asks.
+  \item Set up the project and implement Question 1.
+  \item Ask about uploading to GitHub, and create the repository for the report link.
+  \item Approve and continue with Questions 2, 3, 4 and 5, one after another.
+  \item Install LaTeX, compile the report, and keep the files in the course folder.
+\end{enumerate}
 
 \section{References and reproducibility appendix}
 \begin{itemize}
